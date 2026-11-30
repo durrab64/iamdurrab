@@ -1,0 +1,12 @@
+{
+  "projects": {
+    "default": "iamdurrab"
+  },
+  "targets": {
+    "iamdurrab": {
+      "hosting": {
+        "portfolio": ["iamdurrab"]
+      }
+    }
+  }
+}

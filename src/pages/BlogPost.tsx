@@ -1,0 +1,263 @@
+import React from 'react'
+import { useParams, Link, Navigate } from 'react-router-dom'
+import { useBlog } from '../lib/BlogContext'
+import { ArrowLeft, ArrowUpRight, Heart } from 'lucide-react'
+import Reveal from '../components/Reveal'
+import { routeSeo, useSeo } from '../lib/seo'
+
+function renderMarkdown(md: string, skipHeading?: string) {
+  // minimal markdown: headings, bold, lists, blockquote
+  const lines = md.split('\n')
+  const out: React.ReactNode[] = []
+  let list: string[] = []
+  const flushList = () => {
+    if (list.length) {
+      out.push(
+        <ul key={out.length} className="my-6 space-y-2.5 pl-0 list-none">
+          {list.map((l, i) => (
+            <li key={i} className="relative pl-6 text-[var(--text-2)] leading-[1.85]">
+              <span className="absolute left-0 top-[0.72em] h-px w-3 bg-[var(--lavender)]/60" />
+              {inline(l)}
+            </li>
+          ))}
+        </ul>
+      )
+      list = []
+    }
+  }
+  const inline = (s: string) => {
+    const parts = s.split(/(\*\*[^*]+\*\*)/g)
+    return parts.map((p, i) =>
+      p.startsWith('**') && p.endsWith('**') ? (
+        <strong key={i} className="text-[var(--text)] font-semibold">{p.slice(2, -2)}</strong>
+      ) : (
+        p
+      )
+    )
+  }
+  for (const line of lines) {
+    if (line.startsWith('# ')) {
+      flushList()
+      const heading = line.slice(2).trim()
+      if (skipHeading && heading.toLowerCase() === skipHeading.trim().toLowerCase()) continue
+      out.push(
+        <h1 key={out.length} className="font-serif text-4xl sm:text-5xl text-[var(--text)] mt-12 mb-5 leading-[1.02]">
+          {heading}
+        </h1>
+      )
+    } else if (line.startsWith('## ')) {
+      flushList()
+      out.push(
+        <h2 key={out.length} className="font-serif text-2xl sm:text-3xl text-[var(--text)] mt-10 mb-4 leading-tight">
+          {line.slice(3)}
+        </h2>
+      )
+    } else if (line.startsWith('> ')) {
+      flushList()
+      out.push(
+        <blockquote key={out.length} className="my-8 border-l border-[var(--lavender)]/50 pl-6 font-serif text-xl sm:text-2xl italic leading-snug text-[var(--lavender)]">
+          {line.slice(2)}
+        </blockquote>
+      )
+    } else if (line.startsWith('- ')) {
+      list.push(line.slice(2))
+    } else if (line.trim() === '') {
+      flushList()
+    } else {
+      flushList()
+      out.push(
+        <p key={out.length} className="my-5 text-[15px] sm:text-base text-[var(--text-2)] leading-[1.85]">
+          {inline(line)}
+        </p>
+      )
+    }
+  }
+  flushList()
+  return out
+}
+
+export default function BlogPost() {
+  const { slug } = useParams()
+  const { toggleLike, getBySlug, posts } = useBlog()
+  const post = slug ? getBySlug(slug) : undefined
+
+  useSeo(
+    post
+      ? {
+          title: `${post.title} — DURRAB. Journal`,
+          description: post.excerpt,
+          path: `/blog/${post.slug}`,
+          keywords: `${post.tags.join(', ')}, DURRAB journal, Muhammad Durrab Rehan`,
+          type: 'article',
+          publishedTime: post.createdAt,
+          modifiedTime: post.createdAt,
+          tags: post.tags,
+        }
+      : routeSeo.notFound
+  )
+
+  if (!post) return <Navigate to="/blog" replace />
+
+  const more = posts.filter((p) => p.id !== post.id).slice(0, 2)
+
+  return (
+    <div>
+      {/* header */}
+      <section className="relative overflow-hidden border-b border-[var(--line)]">
+        <div className="absolute inset-0 pointer-events-none" aria-hidden="true">
+          <div className="absolute left-1/2 top-[-50%] -translate-x-1/2 w-[900px] h-[900px] rounded-full bg-[radial-gradient(circle,rgba(109,40,217,0.22),transparent_66%)] blur-2xl" />
+        </div>
+        <div className="wrap relative py-16 lg:py-24">
+          <Reveal>
+            <Link
+              to="/blog"
+              className="inline-flex items-center gap-2 text-[10px] font-mono uppercase tracking-[0.18em] text-[var(--text-3)] hover:text-[var(--lavender)] transition-colors"
+            >
+              <ArrowLeft size={13} /> The journal
+            </Link>
+          </Reveal>
+
+          <div className="mt-10 max-w-4xl">
+            <Reveal delay={0.05}>
+              <div className="flex flex-wrap gap-x-4 gap-y-2">
+                {post.tags.map((t) => (
+                  <span key={t} className="text-[10px] font-mono uppercase tracking-[0.16em] text-[var(--lavender)]/80">
+                    {t}
+                  </span>
+                ))}
+              </div>
+            </Reveal>
+            <Reveal delay={0.1}>
+              <h1 className="display text-[clamp(2.6rem,6vw,5rem)] mt-6 text-[var(--text)]">{post.title}</h1>
+            </Reveal>
+            <Reveal delay={0.16}>
+              <p className="mt-6 max-w-2xl text-[var(--text-2)] leading-relaxed">{post.excerpt}</p>
+            </Reveal>
+            <Reveal delay={0.22}>
+              <div className="mt-10 flex flex-wrap items-center gap-x-8 gap-y-3 border-t border-[var(--line)] pt-6">
+                <div>
+                  <p className="eyebrow !text-[9px]">Written by</p>
+                  <p className="mt-1 text-sm text-[var(--text)]">{post.author}</p>
+                </div>
+                <div>
+                  <p className="eyebrow !text-[9px]">Published</p>
+                  <p className="mt-1 text-sm text-[var(--text-2)]">
+                    {new Date(post.createdAt).toLocaleDateString('en-US', {
+                      month: 'long',
+                      day: 'numeric',
+                      year: 'numeric',
+                    })}
+                  </p>
+                </div>
+                <div>
+                  <p className="eyebrow !text-[9px]">Reading time</p>
+                  <p className="mt-1 text-sm text-[var(--text-2)]">
+                    {Math.max(1, Math.ceil(post.content.split(/\s+/).length / 200))} min
+                  </p>
+                </div>
+                <button
+                  onClick={() => toggleLike(post.id)}
+                  aria-pressed={post.liked}
+                  aria-label={post.liked ? 'Unlike this entry' : 'Like this entry'}
+                  className={`ml-auto inline-flex items-center gap-2 rounded-full border px-4 py-2 text-xs transition-colors ${
+                    post.liked
+                      ? 'border-[var(--lavender)]/50 text-[var(--lavender)] bg-[rgba(147,51,234,0.12)]'
+                      : 'border-[var(--line)] text-[var(--text-3)] hover:text-[var(--lavender)] hover:border-[var(--line-strong)]'
+                  }`}
+                >
+                  <Heart size={13} className={post.liked ? 'fill-current' : ''} /> {post.likes}
+                </button>
+              </div>
+            </Reveal>
+          </div>
+        </div>
+      </section>
+
+      {/* article */}
+      <section className="wrap py-14 lg:py-20">
+        <div className="grid lg:grid-cols-12 gap-12">
+          <aside className="lg:col-span-3 order-2 lg:order-1">
+            <div className="lg:sticky lg:top-28 space-y-6">
+              <div className="border-t border-[var(--line)] pt-5">
+                <p className="eyebrow !text-[9px] mb-3">In this entry</p>
+                <div className="space-y-2">
+                  {post.content
+                    .split('\n')
+                    .filter((l) => l.startsWith('## '))
+                    .slice(0, 5)
+                    .map((l) => (
+                      <p key={l} className="text-xs text-[var(--text-3)] leading-relaxed">
+                        {l.slice(3)}
+                      </p>
+                    ))}
+                  {!post.content.split('\n').some((l) => l.startsWith('## ')) && (
+                    <p className="text-xs text-[var(--text-3)]">A single essay.</p>
+                  )}
+                </div>
+              </div>
+              <div className="border-t border-[var(--line)] pt-5">
+                <p className="eyebrow !text-[9px] mb-3">Share</p>
+                <button
+                  onClick={() => {
+                    navigator.clipboard?.writeText(window.location.href)
+                  }}
+                  className="text-xs text-[var(--text-2)] hover:text-[var(--lavender)] transition-colors inline-flex items-center gap-1.5"
+                >
+                  Copy link <ArrowUpRight size={11} />
+                </button>
+              </div>
+            </div>
+          </aside>
+
+          <article className="lg:col-span-9 order-1 lg:order-2 max-w-3xl">
+            <div className="border-t border-[var(--line)] pt-4">
+              {renderMarkdown(post.content, post.title)}
+            </div>
+            <div className="mt-14 border-t border-[var(--line)] pt-8 flex flex-wrap items-center justify-between gap-4">
+              <p className="text-xs text-[var(--text-3)]">
+                Written by <span className="text-[var(--text-2)]">{post.author}</span> · DURRAB
+              </p>
+              <button
+                onClick={() => toggleLike(post.id)}
+                className={`inline-flex items-center gap-2 rounded-full border px-4 py-2 text-xs transition-colors ${
+                  post.liked
+                    ? 'border-[var(--lavender)]/50 text-[var(--lavender)] bg-[rgba(147,51,234,0.12)]'
+                    : 'border-[var(--line)] text-[var(--text-3)] hover:text-[var(--lavender)] hover:border-[var(--line-strong)]'
+                }`}
+              >
+                <Heart size={13} className={post.liked ? 'fill-current' : ''} /> {post.liked ? 'Liked' : 'Like'} · {post.likes}
+              </button>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      {/* more */}
+      {more.length > 0 && (
+        <section className="border-t border-[var(--line)] py-16 lg:py-20">
+          <div className="wrap">
+            <div className="flex items-center gap-4">
+              <span className="font-mono text-[10px] tracking-[0.2em] text-[var(--text-3)]">Next</span>
+              <span className="h-px w-10 bg-[var(--line-strong)]" />
+              <span className="eyebrow">Keep reading</span>
+            </div>
+            <div className="mt-10 grid md:grid-cols-2 gap-x-10">
+              {more.map((p) => (
+                <Link key={p.id} to={`/blog/${p.slug}`} className="group block border-t border-[var(--line)] py-7">
+                  <p className="eyebrow !text-[9px]">{p.tags[0] ?? 'Journal'}</p>
+                  <h3 className="mt-4 text-2xl font-medium tracking-tight group-hover:text-[var(--lavender)] transition-colors">
+                    {p.title}
+                  </h3>
+                  <p className="mt-2 text-sm text-[var(--text-2)] leading-relaxed">{p.excerpt}</p>
+                  <span className="mt-4 inline-flex items-center gap-1.5 text-[10px] font-mono uppercase tracking-[0.14em] text-[var(--text-3)] group-hover:text-[var(--lavender)] transition-colors">
+                    Read entry <ArrowUpRight size={11} />
+                  </span>
+                </Link>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+    </div>
+  )
+}

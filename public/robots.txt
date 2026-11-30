@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+
+# Private application routes
+Disallow: /admin
+Disallow: /admin/
+
+Sitemap: https://iamdurrab.web.app/sitemap.xml

@@ -1,0 +1,51 @@
+﻿import { useEffect } from 'react'
+import { Outlet, useLocation } from 'react-router-dom'
+import { motion } from 'framer-motion'
+import Navbar from './Navbar'
+import Footer from './Footer'
+
+export function SectionHead({ index, label }: { index: string; label: string }) {
+  return (
+    <div className="flex items-center gap-4">
+      <span className="font-mono text-[10px] tracking-[0.2em] text-[var(--text-3)]">{index}</span>
+      <span className="h-px w-10 bg-[var(--line-strong)]" />
+      <span className="eyebrow">{label}</span>
+    </div>
+  )
+}
+
+export default function Layout() {
+  const loc = useLocation()
+
+  useEffect(() => {
+    if (loc.hash) {
+      const id = loc.hash.replace('#', '')
+      const timer = window.setTimeout(() => {
+        const el = document.getElementById(id)
+        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' })
+      }, 80)
+      return () => window.clearTimeout(timer)
+    }
+    window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior })
+  }, [loc.pathname, loc.hash])
+
+  return (
+    <div className="min-h-screen flex flex-col relative">
+      <div className="aura-field" aria-hidden="true" />
+      <div className="grain" aria-hidden="true" />
+      <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:top-3 focus:left-3 focus:z-[100] btn-primary px-4 py-2 rounded-lg text-sm">Skip to content</a>
+      <Navbar />
+      <main id="main" className="flex-1 pt-[76px]">
+        <motion.div
+          key={loc.pathname}
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 0.45, ease: 'easeOut' }}
+        >
+          <Outlet />
+        </motion.div>
+      </main>
+      <Footer />
+    </div>
+  )
+}

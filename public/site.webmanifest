@@ -1,0 +1,27 @@
+{
+  "name": "DURRAB. — Muhammad Durrab Rehan",
+  "short_name": "DURRAB.",
+  "description": "The portfolio of Muhammad Durrab Rehan, a full stack developer building considered web experiences across frontend, APIs, and data.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#090512",
+  "theme_color": "#090512",
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

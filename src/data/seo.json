@@ -1,0 +1,75 @@
+{
+  "siteUrl": "https://iamdurrab.web.app",
+  "siteName": "DURRAB.",
+  "personName": "Muhammad Durrab Rehan",
+  "role": "Full Stack Developer",
+  "tagline": "Code. Compete. Create.",
+  "email": "mhdurrabrehan@gmail.com",
+  "github": "https://github.com/durrab64",
+  "linkedin": "https://www.linkedin.com/in/muhammad-durrab-rehan-07b334328/",
+  "defaultImage": "/og-image.jpg",
+  "defaultImageAlt": "DURRAB. — Muhammad Durrab Rehan, Full Stack Developer",
+  "defaultKeywords": "Muhammad Durrab Rehan, DURRAB, full stack developer, React developer, TypeScript, Spring Boot, web developer portfolio, software developer",
+  "routes": {
+    "home": {
+      "path": "/",
+      "title": "Muhammad Durrab Rehan — Full Stack Developer | DURRAB.",
+      "description": "The portfolio of Muhammad Durrab Rehan, a full stack developer building considered web experiences across frontend, APIs, and data. Code. Compete. Create.",
+      "keywords": "Muhammad Durrab Rehan, DURRAB, full stack developer, React developer, TypeScript, Spring Boot, web developer portfolio, software developer",
+      "type": "website",
+      "robots": "index, follow, max-image-preview:large"
+    },
+    "blog": {
+      "path": "/blog",
+      "title": "Journal — Notes on craft, systems & design | DURRAB.",
+      "description": "Working notes by Muhammad Durrab Rehan on backend architecture, interface design, and the decisions that make digital work feel considered.",
+      "keywords": "DURRAB journal, web development blog, software engineering notes, React, Spring Boot, UI design, Muhammad Durrab Rehan",
+      "type": "website",
+      "robots": "index, follow, max-image-preview:large"
+    },
+    "adminLogin": {
+      "path": "/admin/login",
+      "title": "Admin Login | DURRAB.",
+      "description": "Private administration access for the DURRAB. portfolio.",
+      "keywords": "DURRAB admin",
+      "type": "website",
+      "robots": "noindex, nofollow"
+    },
+    "admin": {
+      "path": "/admin",
+      "title": "Admin Dashboard | DURRAB.",
+      "description": "Private administration dashboard for the DURRAB. portfolio.",
+      "keywords": "DURRAB admin",
+      "type": "website",
+      "robots": "noindex, nofollow"
+    },
+    "notFound": {
+      "path": "/404",
+      "title": "Page Not Found | DURRAB.",
+      "description": "The page you requested could not be found. Return to the DURRAB. portfolio.",
+      "keywords": "DURRAB",
+      "type": "website",
+      "robots": "noindex, nofollow"
+    }
+  },
+  "publicPosts": [
+    {
+      "slug": "building-scalable-apis",
+      "title": "Building APIs that actually scale",
+      "description": "Lessons from shipping Spring Boot services under real load — caching, pooling, and ruthless simplicity.",
+      "tags": ["Backend", "Spring Boot", "Performance"]
+    },
+    {
+      "slug": "premium-ui-without-the-noise",
+      "title": "Premium UI without the neon noise",
+      "description": "How to build a futuristic interface that feels luxurious instead of cheap.",
+      "tags": ["Design", "UI/UX", "Frontend"]
+    },
+    {
+      "slug": "react-router-patterns",
+      "title": "Routing patterns for SPAs",
+      "description": "A practical guide to structuring routes, layouts, and protected admin areas in React Router.",
+      "tags": ["React", "Routing"]
+    }
+  ]
+}
