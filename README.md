@@ -65,7 +65,7 @@ The dev server prints the local URL (normally `http://localhost:5173`).
 ## SEO
 
 - Unique titles, descriptions, canonicals, Open Graph tags, and Twitter card tags are managed per route.
-- The homepage, journal index, public seed articles, and admin login also have static metadata in their generated HTML for crawlers that do not execute JavaScript.
+- The homepage, journal index, public seed articles, and admin pages also have static metadata in their generated HTML for crawlers that do not execute JavaScript.
 - Person, WebSite, and ProfilePage JSON-LD are included on the homepage. Blog entries add BlogPosting JSON-LD at runtime.
 - `public/robots.txt` disallows `/admin` and points to the sitemap.
 - `public/sitemap.xml` lists only public pages and seed journal entries.
@@ -88,7 +88,7 @@ npm install
 npm run build
 firebase login
 firebase use iamdurrab
-firebase deploy --only hosting
+firebase deploy --only hosting:portfolio
 ```
 
 `firebase.json` includes:
