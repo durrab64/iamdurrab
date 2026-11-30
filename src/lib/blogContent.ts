@@ -1,4 +1,16 @@
-import type { BlogPost } from './blogStorage'
+export type BlogPost = {
+  id: string
+  slug: string
+  title: string
+  excerpt: string
+  content: string
+  tags: string[]
+  author: string
+  createdAt: string
+  likes: number
+  liked: boolean
+  published?: boolean
+}
 
 type Frontmatter = Record<string, unknown>
 
@@ -118,6 +130,7 @@ export function parseBlogPost(raw: string, file = 'unknown.md'): BlogPost {
 export function loadMarkdownPosts(): BlogPost[] {
   return Object.entries(markdownModules)
     .map(([file, raw]) => parseBlogPost(raw, file))
+    .filter((post) => post.published !== false)
     .sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt))
 }
 

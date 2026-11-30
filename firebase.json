@@ -15,14 +15,6 @@
         "destination": "/blog.html"
       },
       {
-        "source": "/admin",
-        "destination": "/admin.html"
-      },
-      {
-        "source": "/admin/login",
-        "destination": "/admin/login.html"
-      },
-      {
         "source": "/blog/building-scalable-apis",
         "destination": "/blog/building-scalable-apis.html"
       },
@@ -33,10 +25,6 @@
       {
         "source": "/blog/react-router-patterns",
         "destination": "/blog/react-router-patterns.html"
-      },
-      {
-        "source": "**",
-        "destination": "/index.html"
       }
     ],
     "headers": [
@@ -62,32 +50,6 @@
           {
             "key": "Content-Security-Policy",
             "value": "frame-ancestors 'none'; base-uri 'self'; form-action 'self' mailto:"
-          }
-        ]
-      },
-      {
-        "source": "/admin",
-        "headers": [
-          {
-            "key": "X-Robots-Tag",
-            "value": "noindex, nofollow"
-          },
-          {
-            "key": "Cache-Control",
-            "value": "no-cache"
-          }
-        ]
-      },
-      {
-        "source": "/admin/**",
-        "headers": [
-          {
-            "key": "X-Robots-Tag",
-            "value": "noindex, nofollow"
-          },
-          {
-            "key": "Cache-Control",
-            "value": "no-cache"
           }
         ]
       },

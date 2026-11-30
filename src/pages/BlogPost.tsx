@@ -3,7 +3,7 @@ import { useParams, Link, Navigate } from 'react-router-dom'
 import { useBlog } from '../lib/BlogContext'
 import { ArrowLeft, ArrowUpRight, Heart } from 'lucide-react'
 import Reveal from '../components/Reveal'
-import { routeSeo, useSeo } from '../lib/seo'
+import { routeSeo, useSeo, SITE_URL } from '../lib/seo'
 
 function renderMarkdown(md: string, skipHeading?: string) {
   // minimal markdown: headings, bold, lists, blockquote
@@ -92,6 +92,19 @@ export default function BlogPost() {
           publishedTime: post.createdAt,
           modifiedTime: post.createdAt,
           tags: post.tags,
+          jsonLd: {
+            '@context': 'https://schema.org',
+            '@type': 'BlogPosting',
+            headline: post.title,
+            description: post.excerpt,
+            author: { '@type': 'Person', name: post.author },
+            datePublished: post.createdAt,
+            url: `${SITE_URL}/blog/${post.slug}`,
+            mainEntityOfPage: { '@type': 'WebPage', '@id': `${SITE_URL}/blog/${post.slug}` },
+            keywords: post.tags.join(', '),
+            publisher: { '@type': 'Person', name: 'Muhammad Durrab Rehan' },
+            inLanguage: 'en',
+          },
         }
       : routeSeo.notFound
   )

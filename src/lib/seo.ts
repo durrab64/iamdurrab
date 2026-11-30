@@ -12,7 +12,6 @@ export const DEFAULT_OG_IMAGE = seo.defaultImage
 export const DEFAULT_OG_IMAGE_ALT = seo.defaultImageAlt
 export const DEFAULT_KEYWORDS = seo.defaultKeywords
 export const routeSeo = seo.routes
-export const publicPosts = seo.publicPosts
 
 export const homeJsonLd = {
   '@context': 'https://schema.org',

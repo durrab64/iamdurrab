@@ -55,9 +55,6 @@ export default function Footer() {
               >
                 <Mail size={12} /> Email
               </a>
-              <Link to="/admin/login" className="link-underline w-fit text-[var(--text-3)]">
-                Admin
-              </Link>
             </div>
           </div>
         </div>

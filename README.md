@@ -2,7 +2,7 @@
 
 **Muhammad Durrab Rehan — Full Stack Developer**
 
-A dark, editorial portfolio built around a responsive bento composition, selected work, a toolkit index, a journal, and a local admin demo.
+A dark, editorial portfolio built around a responsive bento composition, selected work, a toolkit index, and a journal.
 
 - Live site: [https://iamdurrab.web.app](https://iamdurrab.web.app)
 - Repository: [https://github.com/durrab64/iamdurrab](https://github.com/durrab64/iamdurrab)
@@ -19,7 +19,6 @@ The site includes:
 - A toolkit cloud with hover previews, click-to-pin, and category details
 - About, contact, and identity cards with responsive nested blocks
 - A journal with search, tag filtering, article pages, and likes
-- A local admin demo for creating, editing, and deleting journal entries
 - SEO metadata, JSON-LD, `robots.txt`, `sitemap.xml`, and an Open Graph image
 
 ## Tech Stack
@@ -58,18 +57,15 @@ The dev server prints the local URL (normally `http://localhost:5173`).
 | `/` | Homepage and selected work |
 | `/blog` | Journal index with search and tag filters |
 | `/blog/:slug` | Journal entry |
-| `/admin/login` | Local admin demo login |
-| `/admin/*` | Local admin dashboard |
 | `*` | Not-found page |
 
 ## SEO
 
 - Unique titles, descriptions, canonicals, Open Graph tags, and Twitter card tags are managed per route.
-- The homepage, journal index, public seed articles, and admin pages also have static metadata in their generated HTML for crawlers that do not execute JavaScript.
-- Person, WebSite, and ProfilePage JSON-LD are included on the homepage. Blog entries add BlogPosting JSON-LD at runtime.
+- The homepage, journal index, and public journal articles also have static metadata in their generated HTML for crawlers that do not execute JavaScript.
+- Person, WebSite, and ProfilePage JSON-LD are included on the homepage. Journal entries add BlogPosting JSON-LD at runtime and in generated static HTML.
 - `public/robots.txt` disallows `/admin` and points to the sitemap.
-- `public/sitemap.xml` lists only public pages and seed journal entries.
-- Admin responses receive an `X-Robots-Tag: noindex, nofollow` header from Firebase Hosting.
+- `public/sitemap.xml` lists only public pages and journal entries.
 - The social preview image is `public/og-image.jpg` (1200 × 630).
 
 The production canonical URL is `https://iamdurrab.web.app`. If a custom domain is added later, update `src/data/seo.json`, `index.html`, `public/robots.txt`, and `public/sitemap.xml` together.
@@ -94,15 +90,11 @@ firebase deploy --only hosting:portfolio
 `firebase.json` includes:
 
 - SPA rewrites so React Router routes work on direct navigation and refresh
-- Static SEO pages for `/blog`, the public seed articles, and `/admin/login`
+- Static SEO pages for `/blog` and public journal articles
 - Immutable caching for hashed Vite assets
 - Short-lived caching for images
 - `no-cache` for HTML
 - Security headers for content sniffing, framing, referrers, permissions, and framing policy
-
-## Admin Demo
-
-The admin area is a local demonstration, not a production authentication system. Journal entries and the session are stored in `localStorage` in the current browser, so changes are not shared between visitors or devices. The demo credentials are intentionally shown on the login screen. Do not use this admin implementation for sensitive production content without replacing it with real authentication and server-side storage.
 
 ## Notes
 

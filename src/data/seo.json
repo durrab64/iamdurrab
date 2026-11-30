@@ -27,22 +27,6 @@
       "type": "website",
       "robots": "index, follow, max-image-preview:large"
     },
-    "adminLogin": {
-      "path": "/admin/login",
-      "title": "Admin Login | DURRAB.",
-      "description": "Private administration access for the DURRAB. portfolio.",
-      "keywords": "DURRAB admin",
-      "type": "website",
-      "robots": "noindex, nofollow"
-    },
-    "admin": {
-      "path": "/admin",
-      "title": "Admin Dashboard | DURRAB.",
-      "description": "Private administration dashboard for the DURRAB. portfolio.",
-      "keywords": "DURRAB admin",
-      "type": "website",
-      "robots": "noindex, nofollow"
-    },
     "notFound": {
       "path": "/404",
       "title": "Page Not Found | DURRAB.",
@@ -51,25 +35,5 @@
       "type": "website",
       "robots": "noindex, nofollow"
     }
-  },
-  "publicPosts": [
-    {
-      "slug": "building-scalable-apis",
-      "title": "Building APIs that actually scale",
-      "description": "Lessons from shipping Spring Boot services under real load — caching, pooling, and ruthless simplicity.",
-      "tags": ["Backend", "Spring Boot", "Performance"]
-    },
-    {
-      "slug": "premium-ui-without-the-noise",
-      "title": "Premium UI without the neon noise",
-      "description": "How to build a futuristic interface that feels luxurious instead of cheap.",
-      "tags": ["Design", "UI/UX", "Frontend"]
-    },
-    {
-      "slug": "react-router-patterns",
-      "title": "Routing patterns for SPAs",
-      "description": "A practical guide to structuring routes, layouts, and protected admin areas in React Router.",
-      "tags": ["React", "Routing"]
-    }
-  ]
+  }
 }
