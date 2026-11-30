@@ -9,6 +9,7 @@
   createdAt: string
   likes: number
   liked: boolean
+  published?: boolean
 }
 
 const KEY = 'purple-aura-blogs'
