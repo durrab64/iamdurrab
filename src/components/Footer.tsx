@@ -8,12 +8,12 @@ const currentYear = new Date().getFullYear()
 
 export default function Footer() {
   return (
-    <footer className="relative mt-3 border-t border-[var(--line)]">
+    <footer className="site-footer relative mt-3 border-t border-[var(--line)]">
       <div className="wrap py-6 md:py-7">
         <div className="grid gap-8 md:grid-cols-12 md:items-end">
           <div className="md:col-span-6">
             <p className="eyebrow">DURRAB — Full Stack Developer</p>
-            <p className="display mt-3 text-3xl text-[var(--text)] sm:text-4xl">
+            <p className="display mt-3 text-3xl text-[var(--text)] lg:text-4xl">
               Code. Compete.{' '}
               <span className="italic text-[var(--lavender)]">Create.</span>
             </p>

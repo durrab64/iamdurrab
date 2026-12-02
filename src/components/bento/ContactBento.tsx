@@ -55,7 +55,7 @@ export default function ContactBento() {
           <form onSubmit={submit} className="contact-panel">
             <div className="grid grid-cols-1 gap-2 min-[370px]:grid-cols-2">
               <label htmlFor="contact-name" className="block">
-                <span className="block font-mono text-[8px] uppercase leading-none tracking-[0.14em] text-[var(--text-3)]">
+                <span className="block font-mono text-[9px] uppercase leading-none tracking-[0.14em] text-[var(--text-3)]">
                   Name
                 </span>
                 <input
@@ -70,7 +70,7 @@ export default function ContactBento() {
               </label>
 
               <label htmlFor="contact-email" className="block">
-                <span className="block font-mono text-[8px] uppercase leading-none tracking-[0.14em] text-[var(--text-3)]">
+                <span className="block font-mono text-[9px] uppercase leading-none tracking-[0.14em] text-[var(--text-3)]">
                   Email
                 </span>
                 <input
@@ -87,7 +87,7 @@ export default function ContactBento() {
             </div>
 
             <label htmlFor="contact-message" className="mt-2 block">
-              <span className="block font-mono text-[8px] uppercase leading-none tracking-[0.14em] text-[var(--text-3)]">
+              <span className="block font-mono text-[9px] uppercase leading-none tracking-[0.14em] text-[var(--text-3)]">
                 Message
               </span>
               <textarea
@@ -120,7 +120,7 @@ export default function ContactBento() {
 
             <p
               role="status"
-              className="mt-1.5 min-h-[12px] font-mono text-[8px] uppercase tracking-[0.14em] text-emerald-300"
+              className="mt-1.5 min-h-[12px] font-mono text-[9px] uppercase tracking-[0.14em] text-[var(--lavender)]"
             >
               {sent ? 'Email draft opened' : ''}
             </p>

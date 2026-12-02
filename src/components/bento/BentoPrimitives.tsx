@@ -36,6 +36,7 @@ export function BentoCard({
 }) {
   return (
     <article id={id} className={`bento-card h-full ${className}`}>
+      <span className="card-glow" aria-hidden="true" />
       {children}
     </article>
   )

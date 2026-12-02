@@ -1,16 +1,26 @@
 import { ArrowUpRight, Mail } from 'lucide-react'
 import { GithubIcon, LinkedinIcon } from '../BrandIcons'
 import { profiles } from '../../data/profiles'
+import HeroSymbiote from '../effects/HeroSymbiote'
+import SymbioteSurface from '../effects/SymbioteSurface'
 import { BentoCard } from './BentoPrimitives'
 
 const profile = profiles[0]
 
 export default function IdentityBento() {
   return (
-    <BentoCard className="pad-card flex flex-col">
+    <BentoCard className="identity-card pad-card flex flex-col">
+      <div className="identity-atmosphere" aria-hidden="true">
+        <HeroSymbiote />
+        <span className="identity-orb" />
+        <span className="identity-orbit identity-orbit--a" />
+        <span className="identity-orbit identity-orbit--b" />
+        <span className="identity-sweep" />
+      </div>
+
       <span
         aria-hidden="true"
-        className="pointer-events-none absolute -bottom-14 -right-6 select-none font-serif text-[13rem] leading-none text-[var(--lavender)] opacity-[0.035]"
+        className="identity-monogram pointer-events-none absolute -bottom-14 -right-6 select-none font-serif leading-none"
       >
         D
       </span>
@@ -25,9 +35,9 @@ export default function IdentityBento() {
           </p>
         </div>
 
-        <div className="relative flex h-12 w-12 shrink-0 items-center justify-center">
+        <div className="identity-sigil relative flex h-12 w-12 shrink-0 items-center justify-center">
           <span className="absolute inset-0 rounded-full border border-[var(--line)]" />
-          <span className="absolute inset-1.5 animate-[spin_45s_linear_infinite] rounded-full border border-dashed border-[var(--line-strong)]" />
+          <span className="identity-sigil-ring absolute inset-1.5 rounded-full border border-dashed border-[var(--line-strong)]" />
           <span className="relative font-serif text-[1.35rem] leading-none">
             D<span className="text-[var(--lavender)]">.</span>
           </span>
@@ -45,7 +55,7 @@ export default function IdentityBento() {
           Full Stack Developer
         </span>
         <span className="hidden h-3 w-px bg-[var(--line-strong)] sm:block" />
-        <span className="font-serif text-[1.1rem] italic text-[var(--text-2)]">
+        <span className="font-serif text-[1.05rem] tracking-[-0.02em] text-[var(--text-2)]">
           Code. Compete. Create.
         </span>
       </div>
@@ -63,8 +73,9 @@ export default function IdentityBento() {
         </a>
         <a
           href="#contact"
-          className="btn-ghost w-auto rounded-full px-4 py-2.5 text-[12px] font-medium max-[369px]:w-full bento:px-3.5 lg:px-4"
+          className="symbiote-cta symbiote-cta--hero btn-ghost w-auto rounded-full px-4 py-2.5 text-[12px] font-medium max-[369px]:w-full bento:px-3.5 lg:px-4"
         >
+          <SymbioteSurface variant="hero" />
           Get in touch
         </a>
       </div>

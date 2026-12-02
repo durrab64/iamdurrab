@@ -1,6 +1,7 @@
 ﻿import { useEffect } from 'react'
 import { Outlet, useLocation } from 'react-router-dom'
-import { motion } from 'framer-motion'
+import { motion, useReducedMotion } from 'framer-motion'
+import { useCardGlow } from '../lib/useCardGlow'
 import Navbar from './Navbar'
 import Footer from './Footer'
 
@@ -16,6 +17,9 @@ export function SectionHead({ index, label }: { index: string; label: string }) 
 
 export default function Layout() {
   const loc = useLocation()
+  const reduce = useReducedMotion() ?? false
+
+  useCardGlow(!reduce)
 
   useEffect(() => {
     if (loc.hash) {
@@ -31,8 +35,14 @@ export default function Layout() {
 
   return (
     <div className="min-h-screen flex flex-col relative">
-      <div className="aura-field" aria-hidden="true" />
-      <div className="grain" aria-hidden="true" />
+      <div className="aura-field" aria-hidden="true">
+        <span className="aura-bloom aura-bloom--right" />
+        <span className="aura-bloom aura-bloom--left" />
+        <span className="aura-bloom aura-bloom--ice" />
+        <span className="aura-tendril aura-tendril--one" />
+        <span className="aura-tendril aura-tendril--two" />
+        <span className="aura-grain" />
+      </div>
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:top-3 focus:left-3 focus:z-[100] btn-primary px-4 py-2 rounded-lg text-sm">Skip to content</a>
       <Navbar />
       <main id="main" className="flex-1 pt-[76px]">

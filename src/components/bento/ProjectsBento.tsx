@@ -93,7 +93,7 @@ export default function ProjectsBento() {
     const project = projects[index]
     const webpImage = project.image?.replace(/\.jpe?g$/i, '.webp')
     return failed[project.id] ? (
-      <div className="flex h-full w-full items-center justify-center bg-[radial-gradient(circle_at_50%_40%,rgba(109,40,217,0.35),rgba(9,5,18,0.95)_70%)]">
+      <div className="flex h-full w-full items-center justify-center bg-[radial-gradient(circle_at_50%_40%,rgba(84,38,168,0.34),rgba(8,7,13,0.96)_70%)]">
         <span className="font-serif text-7xl text-[var(--lavender)]/30">
           {project.name.charAt(0)}
         </span>
@@ -142,7 +142,7 @@ export default function ProjectsBento() {
           label="Selected Work"
           right={
             <div className="flex items-center gap-2">
-              <span className="hidden font-mono text-[8px] uppercase tracking-[0.16em] text-[var(--text-3)] sm:inline">
+              <span className="hidden font-mono text-[9px] uppercase tracking-[0.16em] text-[var(--text-3)] sm:inline">
                 {paused ? 'Paused' : 'Auto'}
               </span>
               {!reduce && (
@@ -187,7 +187,7 @@ export default function ProjectsBento() {
               {renderProjectImage(active, true)}
             </motion.div>
 
-            <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#090512] via-[#090512]/80 to-transparent px-4 pb-3.5 pt-16">
+            <div className="project-caption pointer-events-none absolute inset-x-0 bottom-0 px-4 pb-3.5 pt-16">
               <AnimatePresence mode="wait" initial={false}>
                 <motion.div
                   key={activeProject.id}
@@ -196,14 +196,14 @@ export default function ProjectsBento() {
                   exit={reduce ? undefined : { opacity: 0, y: -6 }}
                   transition={{ duration: reduce ? 0 : 0.28, ease: 'easeOut' }}
                 >
-                  <p className="font-mono text-[8px] uppercase tracking-[0.16em] text-[var(--text-3)]">
+                  <p className="font-mono text-[9px] uppercase tracking-[0.16em] text-[var(--text-3)]">
                     0{active + 1} / {activeProject.year} ·{' '}
                     <span className="capitalize">{activeProject.kind}</span>
                   </p>
-                  <h3 className="mt-1 font-serif text-[clamp(1.5rem,2.6vw,2.1rem)] leading-[0.95] text-[var(--text)]">
+                  <h2 className="mt-1 font-serif text-[clamp(1.5rem,2.6vw,2.1rem)] leading-[0.95] text-[var(--text)]">
                     {activeProject.name}
-                  </h3>
-                  <p className="mt-1 font-mono text-[8px] uppercase tracking-[0.16em] text-[var(--lavender)]">
+                  </h2>
+                  <p className="mt-1 font-mono text-[9px] uppercase tracking-[0.16em] text-[var(--lavender)]">
                     {activeProject.tagline}
                   </p>
                 </motion.div>
@@ -228,7 +228,7 @@ export default function ProjectsBento() {
               {activeProject.tags.slice(0, 5).map((tag) => (
                 <span
                   key={tag}
-                  className="rounded-full border border-[var(--line)] px-2 py-0.5 font-mono text-[8px] uppercase tracking-[0.08em] text-[var(--text-3)]"
+                  className="rounded-full border border-[var(--line)] px-2 py-0.5 font-mono text-[9px] uppercase tracking-[0.08em] text-[var(--text-3)]"
                 >
                   {tag}
                 </span>
@@ -262,7 +262,7 @@ export default function ProjectsBento() {
                     : 'border-transparent hover:border-[var(--line)] hover:bg-white/[0.02]'
                 }`}
               >
-                <span className="font-mono text-[8px] tracking-[0.14em] text-[var(--text-3)]">
+                <span className="font-mono text-[9px] tracking-[0.14em] text-[var(--text-3)]">
                   0{index + 1}
                 </span>
                 <span
@@ -276,7 +276,7 @@ export default function ProjectsBento() {
                   <span className="absolute inset-x-0 bottom-0 h-px bg-white/5">
                     <span
                       ref={barRef}
-                      className="block h-full origin-left bg-[var(--lavender)]"
+                      className="project-progress block h-full origin-left"
                       style={{ transform: 'scaleX(0)' }}
                     />
                   </span>
@@ -311,7 +311,7 @@ export default function ProjectsBento() {
               </a>
             )}
           </div>
-          <span className="font-mono text-[8px] uppercase tracking-[0.14em] text-[var(--text-3)]">
+          <span className="font-mono text-[9px] uppercase tracking-[0.14em] text-[var(--text-3)]">
             0{active + 1} / 0{projects.length}
           </span>
         </div>

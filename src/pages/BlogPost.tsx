@@ -55,7 +55,7 @@ function renderMarkdown(md: string, skipHeading?: string) {
     } else if (line.startsWith('> ')) {
       flushList()
       out.push(
-        <blockquote key={out.length} className="my-8 border-l border-[var(--lavender)]/50 pl-6 font-serif text-xl sm:text-2xl italic leading-snug text-[var(--lavender)]">
+        <blockquote key={out.length} className="article-pullquote">
           {line.slice(2)}
         </blockquote>
       )
@@ -116,9 +116,10 @@ export default function BlogPost() {
   return (
     <div>
       {/* header */}
-      <section className="relative overflow-hidden border-b border-[var(--line)]">
-        <div className="absolute inset-0 pointer-events-none" aria-hidden="true">
-          <div className="absolute left-1/2 top-[-50%] -translate-x-1/2 w-[900px] h-[900px] rounded-full bg-[radial-gradient(circle,rgba(109,40,217,0.22),transparent_66%)] blur-2xl" />
+      <section className="article-hero journal-hero relative overflow-hidden border-b border-[var(--line)]">
+        <div className="journal-atmosphere" aria-hidden="true">
+          <span className="journal-orb" />
+          <span className="journal-thread" />
         </div>
         <div className="wrap relative py-16 lg:py-24">
           <Reveal>
@@ -172,9 +173,10 @@ export default function BlogPost() {
                   onClick={() => toggleLike(post.id)}
                   aria-pressed={post.liked}
                   aria-label={post.liked ? 'Unlike this entry' : 'Like this entry'}
-                  className={`ml-auto inline-flex items-center gap-2 rounded-full border px-4 py-2 text-xs transition-colors ${
+                  data-liked={post.liked}
+                  className={`like-button ml-auto inline-flex items-center gap-2 rounded-full border px-4 py-2 text-xs ${
                     post.liked
-                      ? 'border-[var(--lavender)]/50 text-[var(--lavender)] bg-[rgba(147,51,234,0.12)]'
+                      ? 'border-[var(--lavender)]/50 text-[var(--lavender)] bg-[rgba(84,38,168,0.15)]'
                       : 'border-[var(--line)] text-[var(--text-3)] hover:text-[var(--lavender)] hover:border-[var(--line-strong)]'
                   }`}
                 >
@@ -189,7 +191,7 @@ export default function BlogPost() {
       {/* article */}
       <section className="wrap py-14 lg:py-20">
         <div className="grid lg:grid-cols-12 gap-12">
-          <aside className="lg:col-span-3 order-2 lg:order-1">
+          <div className="article-sidebar order-2 lg:order-1 lg:col-span-3">
             <div className="lg:sticky lg:top-28 space-y-6">
               <div className="border-t border-[var(--line)] pt-5">
                 <p className="eyebrow !text-[9px] mb-3">In this entry</p>
@@ -220,9 +222,9 @@ export default function BlogPost() {
                 </button>
               </div>
             </div>
-          </aside>
+          </div>
 
-          <article className="lg:col-span-9 order-1 lg:order-2 max-w-3xl">
+          <article className="article-body order-1 max-w-3xl lg:order-2 lg:col-span-9">
             <div className="border-t border-[var(--line)] pt-4">
               {renderMarkdown(post.content, post.title)}
             </div>
@@ -232,9 +234,12 @@ export default function BlogPost() {
               </p>
               <button
                 onClick={() => toggleLike(post.id)}
-                className={`inline-flex items-center gap-2 rounded-full border px-4 py-2 text-xs transition-colors ${
+                aria-pressed={post.liked}
+                aria-label={post.liked ? 'Unlike this entry' : 'Like this entry'}
+                data-liked={post.liked}
+                className={`like-button inline-flex items-center gap-2 rounded-full border px-4 py-2 text-xs ${
                   post.liked
-                    ? 'border-[var(--lavender)]/50 text-[var(--lavender)] bg-[rgba(147,51,234,0.12)]'
+                    ? 'border-[var(--lavender)]/50 text-[var(--lavender)] bg-[rgba(84,38,168,0.15)]'
                     : 'border-[var(--line)] text-[var(--text-3)] hover:text-[var(--lavender)] hover:border-[var(--line-strong)]'
                 }`}
               >
@@ -256,7 +261,7 @@ export default function BlogPost() {
             </div>
             <div className="mt-10 grid md:grid-cols-2 gap-x-10">
               {more.map((p) => (
-                <Link key={p.id} to={`/blog/${p.slug}`} className="group block border-t border-[var(--line)] py-7">
+                <Link key={p.id} to={`/blog/${p.slug}`} className="journal-entry group block border-t border-[var(--line)] py-7">
                   <p className="eyebrow !text-[9px]">{p.tags[0] ?? 'Journal'}</p>
                   <h3 className="mt-4 text-2xl font-medium tracking-tight group-hover:text-[var(--lavender)] transition-colors">
                     {p.title}

@@ -5,7 +5,7 @@ import { routeSeo, useSeo } from '../lib/seo'
 export default function NotFound() {
   useSeo(routeSeo.notFound)
   return (
-    <div className="min-h-screen bg-[var(--bg)] flex items-center justify-center">
+    <div className="not-found-page flex min-h-screen items-center justify-center">
       <Reveal>
         <div className="text-center">
           <h1 className="display text-6xl font-bold text-[var(--lavender)] mb-6">404</h1>

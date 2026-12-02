@@ -50,17 +50,17 @@ export default function StackBento() {
         index="03"
         label="Toolkit"
         right={
-          <span className="toolkit-hint font-mono text-[8px] uppercase tracking-[0.14em] text-[var(--text-3)]">
+          <span className="toolkit-hint font-mono text-[9px] uppercase tracking-[0.14em] text-[var(--text-3)]">
             Hover / tap
           </span>
         }
       />
 
       <div className="stack-cloud relative mt-3 flex flex-1 flex-wrap content-center items-center justify-center gap-x-2.5 gap-y-1.5 py-3">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute left-1/2 top-1/2 h-48 w-48 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgba(109,40,217,0.2),transparent_70%)] blur-2xl"
-        />
+        <div className="toolkit-field" aria-hidden="true">
+          <span className="toolkit-orb" />
+          <span className="toolkit-ring" />
+        </div>
 
         {stackWords.map((word) => {
           const isPinned = pinned?.label === word.label
@@ -85,12 +85,12 @@ export default function StackBento() {
         })}
       </div>
 
-      <div className="mt-auto flex items-center justify-between gap-3 border-t border-[var(--line)] pt-3">
-        <span className="inline-flex items-center gap-1.5 font-mono text-[8px] uppercase tracking-[0.14em] text-[var(--text-3)]">
+      <div className="toolkit-status mt-auto flex items-center justify-between gap-3 border-t border-[var(--line)] pt-3">
+        <span className="inline-flex items-center gap-1.5 font-mono text-[9px] uppercase tracking-[0.14em] text-[var(--text-3)]">
           {pinned && <span className="h-1 w-1 rounded-full bg-[var(--lavender)]" />}
           {pinned ? `Pinned · ${activeGroup}` : activeGroup ?? 'Hover a technology'}
         </span>
-        <span className="font-mono text-[8px] uppercase tracking-[0.14em] text-[var(--text-3)]">
+        <span className="font-mono text-[9px] uppercase tracking-[0.14em] text-[var(--text-3)]">
           {stackWords.length} tools
         </span>
       </div>

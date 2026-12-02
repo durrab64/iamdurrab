@@ -25,9 +25,10 @@ export default function Blog() {
 
   return (
     <div>
-      <section className="relative overflow-hidden border-b border-[var(--line)]">
-        <div className="absolute inset-0 pointer-events-none" aria-hidden="true">
-          <div className="absolute left-1/2 top-[-40%] -translate-x-1/2 w-[800px] h-[800px] rounded-full bg-[radial-gradient(circle,rgba(109,40,217,0.24),transparent_65%)] blur-2xl" />
+      <section className="journal-hero relative overflow-hidden border-b border-[var(--line)]">
+        <div className="journal-atmosphere" aria-hidden="true">
+          <span className="journal-orb" />
+          <span className="journal-thread" />
         </div>
         <div className="wrap relative py-20 lg:py-28">
           <Reveal>
@@ -58,7 +59,7 @@ export default function Blog() {
           <div className="relative w-full max-w-md">
             <Search size={15} className="absolute left-4 top-1/2 -translate-y-1/2 text-[var(--text-3)]" />
             <input
-              className="w-full pl-11 pr-10"
+              className="journal-search-input w-full"
               placeholder="Search the journal..."
               value={q}
               onChange={(e) => setQ(e.target.value)}
@@ -73,7 +74,8 @@ export default function Blog() {
           <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
             <button
               onClick={() => setTag(null)}
-              className={`text-[10px] font-mono uppercase tracking-[0.16em] transition-colors ${!tag ? 'text-[var(--lavender)]' : 'text-[var(--text-3)] hover:text-[var(--text-2)]'}`}
+              aria-pressed={!tag}
+              className={`journal-filter text-[10px] font-mono uppercase tracking-[0.16em] transition-colors ${!tag ? 'text-[var(--lavender)]' : 'text-[var(--text-3)] hover:text-[var(--text-2)]'}`}
             >
               All
             </button>
@@ -81,7 +83,8 @@ export default function Blog() {
               <button
                 key={t}
                 onClick={() => setTag(tag === t ? null : t)}
-                className={`text-[10px] font-mono uppercase tracking-[0.16em] transition-colors ${tag === t ? 'text-[var(--lavender)]' : 'text-[var(--text-3)] hover:text-[var(--text-2)]'}`}
+                aria-pressed={tag === t}
+                className={`journal-filter text-[10px] font-mono uppercase tracking-[0.16em] transition-colors ${tag === t ? 'text-[var(--lavender)]' : 'text-[var(--text-3)] hover:text-[var(--text-2)]'}`}
               >
                 {t}
               </button>
@@ -101,7 +104,7 @@ export default function Blog() {
         <div className="divide-y divide-[var(--line)]">
           {filtered.map((p, i) => (
             <Reveal key={p.id} delay={i * 0.04}>
-              <Link to={`/blog/${p.slug}`} className="group grid md:grid-cols-12 gap-5 py-9 lg:py-11 items-start">
+              <Link to={`/blog/${p.slug}`} className="journal-entry group grid items-start gap-5 py-9 md:grid-cols-12 lg:py-11">
                 <div className="md:col-span-1">
                   <span className="font-mono text-[10px] text-[var(--text-3)]">{String(i + 1).padStart(2, '0')}</span>
                 </div>
@@ -121,7 +124,7 @@ export default function Blog() {
                   <p className="text-[10px] text-[var(--text-3)] mt-1">
                     {new Date(p.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
                   </p>
-                  <span className="inline-flex items-center gap-1 text-xs text-[var(--lavender)] mt-5 opacity-0 group-hover:opacity-100 transition-opacity">
+                  <span className="journal-arrow mt-5 inline-flex items-center gap-1 text-xs text-[var(--lavender)]">
                     Read entry <ArrowUpRight size={12} />
                   </span>
                 </div>
