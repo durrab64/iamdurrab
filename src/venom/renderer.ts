@@ -54,13 +54,81 @@ function compile(gl: WebGL2RenderingContext, type: number, src: string) {
   return sh
 }
 
-function program(gl: WebGL2RenderingContext, fs: string, names: string[]): Program {
+type ParallelShaderCompile = {
+  COMPLETION_STATUS_KHR: number
+}
+
+const PROGRAM_POLL_MS = 100
+
+const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms))
+
+/**
+ * The scene and shade programs can take seconds to link on a cold driver
+ * cache. KHR_parallel_shader_compile lets the driver link them while the page
+ * keeps painting; without it the browser falls back to the old synchronous
+ * link so behaviour is unchanged on browsers that lack the extension.
+ */
+const waitForIdle = () =>
+  new Promise<void>((resolve) => {
+    if (typeof window !== 'undefined' && 'requestIdleCallback' in window) {
+      window.requestIdleCallback(() => resolve(), { timeout: 500 })
+    } else {
+      setTimeout(resolve, 100)
+    }
+  })
+
+async function programAsync(
+  gl: WebGL2RenderingContext,
+  fs: string,
+  names: string[],
+  isCancelled: () => boolean,
+): Promise<Program | null> {
   const prog = gl.createProgram()
   if (!prog) throw new Error('Unable to allocate program')
-  gl.attachShader(prog, compile(gl, gl.VERTEX_SHADER, VERT))
-  gl.attachShader(prog, compile(gl, gl.FRAGMENT_SHADER, fs))
+
+  const vertex = compile(gl, gl.VERTEX_SHADER, VERT)
+  let fragment: WebGLShader
+  try {
+    fragment = compile(gl, gl.FRAGMENT_SHADER, fs)
+  } catch (err) {
+    gl.deleteShader(vertex)
+    gl.deleteProgram(prog)
+    throw err
+  }
+
+  gl.attachShader(prog, vertex)
+  gl.attachShader(prog, fragment)
   gl.linkProgram(prog)
-  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog) || 'link failed')
+  gl.deleteShader(vertex)
+  gl.deleteShader(fragment)
+
+  const parallel = gl.getExtension('KHR_parallel_shader_compile') as ParallelShaderCompile | null
+  if (parallel) {
+    await waitForIdle()
+    if (isCancelled() || gl.isContextLost()) {
+      gl.deleteProgram(prog)
+      return null
+    }
+    while (!gl.getProgramParameter(prog, parallel.COMPLETION_STATUS_KHR)) {
+      if (isCancelled() || gl.isContextLost()) {
+        gl.deleteProgram(prog)
+        return null
+      }
+      await wait(PROGRAM_POLL_MS)
+    }
+  }
+
+  if (isCancelled() || gl.isContextLost()) {
+    gl.deleteProgram(prog)
+    return null
+  }
+
+  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) {
+    const log = gl.getProgramInfoLog(prog)
+    gl.deleteProgram(prog)
+    throw new Error(log || 'link failed')
+  }
+
   const u: Record<string, WebGLUniformLocation | null> = {}
   for (const n of names) u[n] = gl.getUniformLocation(prog, n)
   return { prog, u }
@@ -71,16 +139,18 @@ export class VenomRenderer {
   readonly floatBuf: boolean
   readonly maxS: number
   readonly maxC: number
-  readonly ready: boolean
+  ready = false
 
   sim: VenomSimulation | null = null
   W = 1
   H = 1
   private dpr = 1
 
-  private p1: Program
-  private p2: Program
-  private p3: Program
+  private p1: Program | null = null
+  private p2: Program | null = null
+  private p3: Program | null = null
+  private onReady: (() => void) | undefined
+  private onError: ((err: Error) => void) | undefined
   private vao: WebGLVertexArrayObject
   private fbo: WebGLFramebuffer
   private cFbo: WebGLFramebuffer
@@ -105,7 +175,12 @@ export class VenomRenderer {
   private blobZBuf: Float32Array
   private ripBuf: Float32Array
 
-  constructor(canvas: HTMLCanvasElement, onIconsReady: () => void) {
+  constructor(
+    canvas: HTMLCanvasElement,
+    onIconsReady: () => void,
+    onReady?: () => void,
+    onError?: (err: Error) => void,
+  ) {
     const gl = canvas.getContext('webgl2', {
       antialias: false,
       alpha: true,
@@ -125,18 +200,8 @@ export class VenomRenderer {
     }
     this.maxS = maxS
     this.maxC = maxC
-    this.ready = true
-
-    this.p1 = program(gl, createSceneShader(maxS, maxC, this.floatBuf), [
-      'uArrowSDF', 'uMorph', 'uCoat', 'uCoatOff', 'uNC', 'uCoil', 'uCBox', 'uHandSDF', 'uHand', 'uHand2', 'uRes', 'uDpr',
-      'uTime', 'uBtn', 'uBtnZ', 'uBtnZ2', 'uPull', 'uPeak', 'uNS', 'uPts', 'uBox', 'uAnc', 'uAncD', 'uNBr', 'uBr',
-      'uNB', 'uBlob', 'uBlobZ', 'uRip', 'uLabel', 'uLabelBox', 'uEmboss', 'uZTop', 'uK',
-    ])
-    this.p2 = program(gl, createShadeShader(this.floatBuf), [
-      'uG', 'uLabel', 'uRes', 'uDpr', 'uTime', 'uLabelBox', 'uLabelAmt', 'uLabelLod', 'uIri', 'uZMax', 'uLift',
-      'uBtnP', 'uWin', 'uBtnH', 'uHandCol', 'uArrowCol', 'uMorph', 'uHand', 'uHand2',
-    ])
-    this.p3 = program(gl, FXAA_SHADER, ['uC', 'uRes'])
+    this.onReady = onReady
+    this.onError = onError
 
     this.vao = gl.createVertexArray() as WebGLVertexArrayObject
     this.fbo = gl.createFramebuffer() as WebGLFramebuffer
@@ -163,6 +228,71 @@ export class VenomRenderer {
 
     this.buildIcon(HAND_CURSOR, this.handColTex, this.handSdfTex, onIconsReady)
     this.buildIcon(ARROW_CURSOR, this.arrowColTex, this.arrowSdfTex, onIconsReady)
+    void this.initPrograms()
+  }
+
+  private async initPrograms() {
+    const gl = this.gl
+    const cancelled = () => this.disposed
+
+    try {
+      const p1 = await programAsync(
+        gl,
+        createSceneShader(this.maxS, this.maxC, this.floatBuf),
+        [
+          'uArrowSDF', 'uMorph', 'uCoat', 'uCoatOff', 'uNC', 'uCoil', 'uCBox', 'uHandSDF', 'uHand', 'uHand2', 'uRes', 'uDpr',
+          'uTime', 'uBtn', 'uBtnZ', 'uBtnZ2', 'uPull', 'uPeak', 'uNS', 'uPts', 'uBox', 'uAnc', 'uAncD', 'uNBr', 'uBr',
+          'uNB', 'uBlob', 'uBlobZ', 'uRip', 'uLabel', 'uLabelBox', 'uEmboss', 'uZTop', 'uK',
+        ],
+        cancelled,
+      )
+      if (!p1 || cancelled()) {
+        if (p1) gl.deleteProgram(p1.prog)
+        return
+      }
+      this.p1 = p1
+
+      const p2 = await programAsync(
+        gl,
+        createShadeShader(this.floatBuf),
+        [
+          'uG', 'uLabel', 'uRes', 'uDpr', 'uTime', 'uLabelBox', 'uLabelAmt', 'uLabelLod', 'uIri', 'uZMax', 'uLift',
+          'uBtnP', 'uWin', 'uBtnH', 'uHandCol', 'uArrowCol', 'uMorph', 'uHand', 'uHand2',
+        ],
+        cancelled,
+      )
+      if (!p2 || cancelled()) {
+        if (p2) gl.deleteProgram(p2.prog)
+        return
+      }
+      this.p2 = p2
+
+      const p3 = await programAsync(gl, FXAA_SHADER, ['uC', 'uRes'], cancelled)
+      if (!p3 || cancelled()) {
+        if (p3) gl.deleteProgram(p3.prog)
+        return
+      }
+      this.p3 = p3
+
+      this.ready = true
+      this.onReady?.()
+    } catch (err) {
+      this.ready = false
+      this.deletePrograms()
+      if (!cancelled()) {
+        this.onError?.(err instanceof Error ? err : new Error(String(err)))
+      }
+    }
+  }
+
+  private deletePrograms() {
+    const gl = this.gl
+    if (this.p1) gl.deleteProgram(this.p1.prog)
+    if (this.p2) gl.deleteProgram(this.p2.prog)
+    if (this.p3) gl.deleteProgram(this.p3.prog)
+    this.p1 = null
+    this.p2 = null
+    this.p3 = null
   }
 
   attach(sim: VenomSimulation) {
@@ -195,7 +325,7 @@ export class VenomRenderer {
         const N = 96
         const sc = document.createElement('canvas')
         sc.width = sc.height = N
-        const sx = sc.getContext('2d')!
+        const sx = sc.getContext('2d', { willReadFrequently: true })!
         sx.drawImage(img, 0, 0, N, N)
         const a = sx.getImageData(0, 0, N, N).data
         const inside = new Uint8Array(N * N)
@@ -294,7 +424,10 @@ export class VenomRenderer {
 
   render() {
     const sim = this.sim
-    if (!sim || this.disposed) return
+    const p1 = this.p1
+    const p2 = this.p2
+    const p3 = this.p3
+    if (!sim || this.disposed || !this.ready || !p1 || !p2 || !p3) return
     const gl = this.gl
     gl.viewport(0, 0, this.W, this.H)
     const g = sim.geo()
@@ -458,9 +591,9 @@ export class VenomRenderer {
 
     gl.bindFramebuffer(gl.FRAMEBUFFER, this.fbo)
     gl.viewport(0, 0, this.W, this.H)
-    gl.useProgram(this.p1.prog)
+    gl.useProgram(p1.prog)
     gl.bindVertexArray(this.vao)
-    const u1 = this.p1.u
+    const u1 = p1.u
     gl.uniform2f(u1.uRes, this.W, this.H)
     gl.uniform1f(u1.uDpr, DPR)
     gl.uniform1f(u1.uTime, time2)
@@ -509,8 +642,8 @@ export class VenomRenderer {
 
     gl.bindFramebuffer(gl.FRAMEBUFFER, this.cFbo)
     gl.viewport(0, 0, this.W, this.H)
-    gl.useProgram(this.p2.prog)
-    const u2 = this.p2.u
+    gl.useProgram(p2.prog)
+    const u2 = p2.u
     gl.uniform1i(u2.uG, 0)
     gl.uniform1i(u2.uLabel, 1)
     gl.uniform2f(u2.uRes, this.W, this.H)
@@ -538,9 +671,9 @@ export class VenomRenderer {
     gl.drawArrays(gl.TRIANGLES, 0, 3)
 
     gl.bindFramebuffer(gl.FRAMEBUFFER, null)
-    gl.useProgram(this.p3.prog)
-    gl.uniform1i(this.p3.u.uC, 4)
-    gl.uniform2f(this.p3.u.uRes, this.W, this.H)
+    gl.useProgram(p3.prog)
+    gl.uniform1i(p3.u.uC, 4)
+    gl.uniform2f(p3.u.uRes, this.W, this.H)
     gl.activeTexture(gl.TEXTURE4)
     gl.bindTexture(gl.TEXTURE_2D, this.cTex)
     gl.drawArrays(gl.TRIANGLES, 0, 3)
@@ -549,6 +682,7 @@ export class VenomRenderer {
   dispose(loseContext = true) {
     if (this.disposed) return
     this.disposed = true
+    this.ready = false
     const gl = this.gl
     gl.deleteTexture(this.labelTex)
     gl.deleteTexture(this.handColTex)
@@ -560,9 +694,7 @@ export class VenomRenderer {
     gl.deleteFramebuffer(this.fbo)
     gl.deleteFramebuffer(this.cFbo)
     gl.deleteVertexArray(this.vao)
-    gl.deleteProgram(this.p1.prog)
-    gl.deleteProgram(this.p2.prog)
-    gl.deleteProgram(this.p3.prog)
+    this.deletePrograms()
     if (loseContext) {
       const lose = gl.getExtension('WEBGL_lose_context')
       lose?.loseContext()

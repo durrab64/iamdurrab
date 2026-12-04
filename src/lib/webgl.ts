@@ -67,6 +67,94 @@ export function createShaderProgram(
   return { program, uniforms: new Map() }
 }
 
+type ParallelShaderCompile = {
+  COMPLETION_STATUS_KHR: number
+}
+
+const PROGRAM_POLL_MS = 100
+
+const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms))
+
+/**
+ * Yields the first completion check until the browser has had a chance to
+ * paint. Querying the driver during startup can itself block while the GPU
+ * process is busy, which would delay first paint even though linking is
+ * asynchronous.
+ */
+const waitForIdle = () =>
+  new Promise<void>((resolve) => {
+    if (typeof window !== 'undefined' && 'requestIdleCallback' in window) {
+      window.requestIdleCallback(() => resolve(), { timeout: 500 })
+    } else {
+      setTimeout(resolve, 100)
+    }
+  })
+
+/**
+ * Compiles a program without blocking the main thread while the driver links
+ * it. Chrome exposes KHR_parallel_shader_compile; where it is unavailable this
+ * falls back to the same synchronous link as createShaderProgram.
+ */
+export async function createShaderProgramAsync(
+  gl: WebGL2RenderingContext,
+  vertexSource: string,
+  fragmentSource: string,
+  isCancelled: () => boolean = () => false,
+): Promise<ShaderProgram | null> {
+  const vertex = compileShader(gl, gl.VERTEX_SHADER, vertexSource)
+  const fragment = compileShader(gl, gl.FRAGMENT_SHADER, fragmentSource)
+
+  if (!vertex || !fragment) {
+    if (vertex) gl.deleteShader(vertex)
+    if (fragment) gl.deleteShader(fragment)
+    return null
+  }
+
+  const program = gl.createProgram()
+  if (!program) {
+    gl.deleteShader(vertex)
+    gl.deleteShader(fragment)
+    return null
+  }
+
+  gl.attachShader(program, vertex)
+  gl.attachShader(program, fragment)
+  gl.linkProgram(program)
+  gl.deleteShader(vertex)
+  gl.deleteShader(fragment)
+
+  const parallel = gl.getExtension('KHR_parallel_shader_compile') as ParallelShaderCompile | null
+  if (parallel) {
+    await waitForIdle()
+    if (isCancelled() || gl.isContextLost()) {
+      gl.deleteProgram(program)
+      return null
+    }
+    while (!gl.getProgramParameter(program, parallel.COMPLETION_STATUS_KHR)) {
+      if (isCancelled() || gl.isContextLost()) {
+        gl.deleteProgram(program)
+        return null
+      }
+      await wait(PROGRAM_POLL_MS)
+    }
+  }
+
+  if (isCancelled() || gl.isContextLost()) {
+    gl.deleteProgram(program)
+    return null
+  }
+
+  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+    if (import.meta.env.DEV) {
+      console.warn('Shader link failed:', gl.getProgramInfoLog(program))
+    }
+    gl.deleteProgram(program)
+    return null
+  }
+
+  return { program, uniforms: new Map() }
+}
+
 export type Quad = {
   vao: WebGLVertexArrayObject
   buffer: WebGLBuffer

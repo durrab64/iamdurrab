@@ -68,8 +68,23 @@ export function createVenomScene(
     if (sim) sim.hand.ready = true
   }
 
+  function onProgramsReady() {
+    if (destroyed || !renderer || !sim) return
+    layout()
+    start()
+    if (document.visibilityState !== 'visible') drawFrame()
+  }
+
+  function onProgramsError(err: Error) {
+    if (destroyed) return
+    options.onFail?.(err.message)
+    stop()
+    renderer?.dispose()
+    renderer = null
+  }
+
   try {
-    renderer = new VenomRenderer(canvas, iconsDone)
+    renderer = new VenomRenderer(canvas, iconsDone, onProgramsReady, onProgramsError)
   } catch (err) {
     options.onFail?.(err instanceof Error ? err.message : String(err))
     return null
@@ -293,11 +308,8 @@ export function createVenomScene(
   const onContextRestored = () => {
     if (destroyed || !sim) return
     try {
-      renderer = new VenomRenderer(canvas, iconsDone)
+      renderer = new VenomRenderer(canvas, iconsDone, onProgramsReady, onProgramsError)
       renderer.attach(sim)
-      drawLabel()
-      resizeCanvas(true)
-      start()
     } catch (err) {
       options.onFail?.(err instanceof Error ? err.message : String(err))
     }
@@ -377,7 +389,7 @@ export function createVenomScene(
   }
 
   function start() {
-    if (running || destroyed || document.visibilityState !== 'visible') return
+    if (running || destroyed || !renderer?.ready || document.visibilityState !== 'visible') return
     running = true
     last = performance.now()
     raf = requestAnimationFrame(frame)

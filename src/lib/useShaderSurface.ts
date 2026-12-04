@@ -2,8 +2,10 @@ import { useEffect, useRef } from 'react'
 import { fullscreenVertexShader } from '../shaders/common'
 import {
   createFullscreenQuad,
-  createShaderProgram,
+  createShaderProgramAsync,
   setUniform,
+  type Quad,
+  type ShaderProgram,
   type UniformValue,
 } from './webgl'
 
@@ -60,30 +62,20 @@ export function useShaderSurface({
 
     if (!gl) return
 
-    const bundle = createShaderProgram(gl, fullscreenVertexShader, fragmentShader)
-    if (!bundle) {
-      gl.getExtension('WEBGL_lose_context')?.loseContext()
-      return
-    }
-
-    const quad = createFullscreenQuad(gl)
-    if (!quad) {
-      gl.deleteProgram(bundle.program)
-      gl.getExtension('WEBGL_lose_context')?.loseContext()
-      return
-    }
-
+    let bundle: ShaderProgram | null = null
+    let quad: Quad | null = null
     let width = 0
     let height = 0
     let dpr = 1
     let running = true
+    let cancelled = false
     let visible = true
     let frame = 0
     let lastDraw = 0
     const startedAt = performance.now()
 
     const render = (time: number) => {
-      if (!width || !height) return
+      if (!bundle || !quad || !width || !height) return
 
       gl.clearColor(0, 0, 0, 0)
       gl.clear(gl.COLOR_BUFFER_BIT)
@@ -125,7 +117,7 @@ export function useShaderSurface({
 
       gl.viewport(0, 0, pixelWidth, pixelHeight)
 
-      if (staticFrame) render(0)
+      if (staticFrame && bundle) render(0)
     }
 
     const loop = (now: number) => {
@@ -143,6 +135,7 @@ export function useShaderSurface({
 
     const onContextLost = (event: Event) => {
       event.preventDefault()
+      cancelled = true
       running = false
       cancelAnimationFrame(frame)
       delete canvas.dataset.ready
@@ -166,11 +159,50 @@ export function useShaderSurface({
 
     resize()
 
-    if (!staticFrame) {
-      frame = requestAnimationFrame(loop)
-    }
+    void (async () => {
+      const nextBundle = await createShaderProgramAsync(
+        gl,
+        fullscreenVertexShader,
+        fragmentShader,
+        () => cancelled,
+      )
+
+      if (cancelled || !nextBundle) {
+        if (nextBundle) gl.deleteProgram(nextBundle.program)
+        return
+      }
+
+      bundle = nextBundle
+      const nextQuad = createFullscreenQuad(gl)
+
+      if (!nextQuad) {
+        gl.deleteProgram(bundle.program)
+        bundle = null
+        return
+      }
+
+      quad = nextQuad
+
+      if (cancelled) {
+        gl.deleteVertexArray(quad.vao)
+        gl.deleteBuffer(quad.buffer)
+        quad = null
+        gl.deleteProgram(bundle.program)
+        bundle = null
+        return
+      }
+
+      resize()
+
+      if (!staticFrame) {
+        frame = requestAnimationFrame(loop)
+      } else {
+        render(0)
+      }
+    })()
 
     return () => {
+      cancelled = true
       running = false
       cancelAnimationFrame(frame)
       resizeObserver.disconnect()
@@ -178,10 +210,16 @@ export function useShaderSurface({
       canvas.removeEventListener('webglcontextlost', onContextLost)
       delete canvas.dataset.ready
 
-      gl.bindVertexArray(null)
-      gl.deleteVertexArray(quad.vao)
-      gl.deleteBuffer(quad.buffer)
-      gl.deleteProgram(bundle.program)
+      if (quad) {
+        gl.bindVertexArray(null)
+        gl.deleteVertexArray(quad.vao)
+        gl.deleteBuffer(quad.buffer)
+        quad = null
+      }
+      if (bundle) {
+        gl.deleteProgram(bundle.program)
+        bundle = null
+      }
       gl.getExtension('WEBGL_lose_context')?.loseContext()
     }
   }, [enabled, fragmentShader, maxDpr, fps, staticFrame])
