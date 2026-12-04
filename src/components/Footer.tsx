@@ -1,9 +1,7 @@
 ﻿import { Link } from 'react-router-dom'
-import { ArrowUp, ArrowUpRight, Mail } from 'lucide-react'
-import { GithubIcon, LinkedinIcon } from './BrandIcons'
-import { profiles } from '../data/profiles'
+import { ArrowUp } from 'lucide-react'
+import { SocialLinks } from './ui/SocialIcon'
 
-const profile = profiles[0]
 const currentYear = new Date().getFullYear()
 
 export default function Footer() {
@@ -32,30 +30,7 @@ export default function Footer() {
 
           <div className="md:col-span-3">
             <p className="eyebrow mb-3">Elsewhere</p>
-            <div className="flex flex-wrap gap-x-4 gap-y-2 text-[13px] text-[var(--text-2)]">
-              <a
-                href={profile.links.github}
-                target="_blank"
-                rel="noreferrer"
-                className="link-underline inline-flex w-fit items-center gap-1.5"
-              >
-                <GithubIcon size={12} /> GitHub <ArrowUpRight size={10} />
-              </a>
-              <a
-                href={profile.links.linkedin}
-                target="_blank"
-                rel="noreferrer"
-                className="link-underline inline-flex w-fit items-center gap-1.5"
-              >
-                <LinkedinIcon size={12} /> LinkedIn <ArrowUpRight size={10} />
-              </a>
-              <a
-                href={`mailto:${profile.email}`}
-                className="link-underline inline-flex w-fit items-center gap-1.5"
-              >
-                <Mail size={12} /> Email
-              </a>
-            </div>
+            <SocialLinks />
           </div>
         </div>
 

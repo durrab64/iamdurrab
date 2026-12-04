@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { ArrowUpRight, Mail } from 'lucide-react'
 import { profiles } from '../../data/profiles'
+import { SocialLinks } from '../ui/SocialIcon'
 import { BentoCard, BentoLabel } from './BentoPrimitives'
 
 const profile = profiles[0]
@@ -49,6 +50,7 @@ export default function ContactBento() {
           >
             <Mail size={11} /> {profile.email}
           </a>
+          <SocialLinks className="mt-4" />
         </div>
 
         <div className="md:col-span-8 bento:col-span-1">
