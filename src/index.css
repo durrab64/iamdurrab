@@ -919,13 +919,13 @@ h2 {
   }
 }
 
-@media (min-width: 359px) and (max-width: 425px) {
+@media (min-width: 359px) and (max-width: 429px) {
   .project-copy {
     min-height: 8.0625rem;
   }
 }
 
-@media (min-width: 426px) and (max-width: 470px) {
+@media (min-width: 430px) and (max-width: 470px) {
   .project-copy {
     min-height: 6.84375rem;
   }
