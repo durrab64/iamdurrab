@@ -1,9 +1,8 @@
 ﻿import { useEffect, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
-import { Menu, X } from 'lucide-react'
+import { ArrowUpRight, Menu, X } from 'lucide-react'
 import { GithubIcon, LinkedinIcon } from './BrandIcons'
-import VenomCta from './effects/VenomCta'
 
 const links = [
   { label: 'About', to: '/#about' },
@@ -82,7 +81,10 @@ export default function Navbar() {
               ))}
             </div>
 
-            <VenomCta to="/#contact" label="Let's talk" />
+            <a href="/#contact" className="nav-cta whitespace-nowrap">
+              Let's talk
+              <ArrowUpRight size={13} aria-hidden="true" />
+            </a>
 
             <button
               className="md:hidden p-2.5 rounded-full border border-[var(--line)] text-[var(--text-2)] hover:text-white transition-colors"

@@ -29,44 +29,6 @@ function compileShader(
   return shader
 }
 
-export function createShaderProgram(
-  gl: WebGL2RenderingContext,
-  vertexSource: string,
-  fragmentSource: string,
-): ShaderProgram | null {
-  const vertex = compileShader(gl, gl.VERTEX_SHADER, vertexSource)
-  const fragment = compileShader(gl, gl.FRAGMENT_SHADER, fragmentSource)
-
-  if (!vertex || !fragment) {
-    if (vertex) gl.deleteShader(vertex)
-    if (fragment) gl.deleteShader(fragment)
-    return null
-  }
-
-  const program = gl.createProgram()
-  if (!program) {
-    gl.deleteShader(vertex)
-    gl.deleteShader(fragment)
-    return null
-  }
-
-  gl.attachShader(program, vertex)
-  gl.attachShader(program, fragment)
-  gl.linkProgram(program)
-  gl.deleteShader(vertex)
-  gl.deleteShader(fragment)
-
-  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
-    if (import.meta.env.DEV) {
-      console.warn('Shader link failed:', gl.getProgramInfoLog(program))
-    }
-    gl.deleteProgram(program)
-    return null
-  }
-
-  return { program, uniforms: new Map() }
-}
-
 type ParallelShaderCompile = {
   COMPLETION_STATUS_KHR: number
 }
@@ -93,7 +55,7 @@ const waitForIdle = () =>
 /**
  * Compiles a program without blocking the main thread while the driver links
  * it. Chrome exposes KHR_parallel_shader_compile; where it is unavailable this
- * falls back to the same synchronous link as createShaderProgram.
+ * falls back to a synchronous link.
  */
 export async function createShaderProgramAsync(
   gl: WebGL2RenderingContext,

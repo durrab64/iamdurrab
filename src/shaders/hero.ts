@@ -3,7 +3,7 @@
  *
  * A domain-warped liquid mass anchored to the right of the identity card.
  * The surface is shaded as glossy obsidian: low ambient plum, violet energy
- * in the troughs, thin ridged tendrils, and restrained silver/ice speculars.
+ * in the troughs, thin ridged filaments, and restrained silver/ice speculars.
  * The left side is deliberately kept dark so the identity copy keeps contrast.
  */
 export const heroFragmentShader = `#version 300 es
@@ -73,12 +73,12 @@ void main() {
 
   float field = fbm(p * 1.3 + 1.9 * r);
 
-  float tendril = 1.0 - abs(2.0 * vnoise(p * 2.5 + 1.3 * q + vec2(t * 0.9, -t * 0.5)) - 1.0);
-  tendril = pow(tendril, 8.0);
+  float filament = 1.0 - abs(2.0 * vnoise(p * 2.5 + 1.3 * q + vec2(t * 0.9, -t * 0.5)) - 1.0);
+  filament = pow(filament, 8.0);
 
   float band = 0.5 + 0.5 * sin(field * 11.0 + t * 2.0 + q.x * 2.6);
 
-  float height = field * 0.6 + band * 0.16 + tendril * 0.3;
+  float height = field * 0.6 + band * 0.16 + filament * 0.3;
   height += influence * 0.06 * sin(pointerDistance * 9.0 - u_time * 1.3);
 
   vec3 normal = normalize(vec3(
@@ -114,10 +114,10 @@ void main() {
   color += plum * (0.3 + diffuse * 1.15) * (0.3 + mass * 0.95);
   color += violet * smoothstep(0.42, 0.82, field) * 0.3 * mass;
   color += violet * smoothstep(0.5, 0.95, band) * 0.12 * mass;
-  color += electric * tendril * 0.4 * mass;
-  color += ice * tendril * 0.14 * mass;
+  color += electric * filament * 0.4 * mass;
+  color += ice * filament * 0.14 * mass;
   color += violet * fresnel * 0.3;
-  color += silver * specular * (0.25 + tendril * 0.9);
+  color += silver * specular * (0.25 + filament * 0.9);
   color += ice * chrome * 0.42;
   color += ice * specular * fresnel * 0.55;
   color += ice * (1.0 - smoothstep(0.0, 0.2, pointerDistance)) * influence * 0.05;

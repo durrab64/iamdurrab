@@ -18,6 +18,7 @@ export function SectionHead({ index, label }: { index: string; label: string }) 
 export default function Layout() {
   const loc = useLocation()
   const reduce = useReducedMotion() ?? false
+  const isHome = loc.pathname === '/'
 
   useCardGlow(!reduce)
 
@@ -39,8 +40,8 @@ export default function Layout() {
         <span className="aura-bloom aura-bloom--right" />
         <span className="aura-bloom aura-bloom--left" />
         <span className="aura-bloom aura-bloom--ice" />
-        <span className="aura-tendril aura-tendril--one" />
-        <span className="aura-tendril aura-tendril--two" />
+        <span className="aura-arc aura-arc--one" />
+        <span className="aura-arc aura-arc--two" />
         <span className="aura-grain" />
       </div>
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:top-3 focus:left-3 focus:z-[100] btn-primary px-4 py-2 rounded-lg text-sm">Skip to content</a>
@@ -48,7 +49,7 @@ export default function Layout() {
       <main id="main" className="flex-1 pt-[76px]">
         <motion.div
           key={loc.pathname}
-          initial={{ opacity: 0 }}
+          initial={isHome || reduce ? false : { opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ duration: 0.45, ease: 'easeOut' }}
         >

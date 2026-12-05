@@ -2,7 +2,6 @@ import { ArrowUpRight, Mail } from 'lucide-react'
 import { GithubIcon, LinkedinIcon } from '../BrandIcons'
 import { profiles } from '../../data/profiles'
 import HeroSymbiote from '../effects/HeroSymbiote'
-import SymbioteSurface from '../effects/SymbioteSurface'
 import { BentoCard } from './BentoPrimitives'
 
 const profile = profiles[0]
@@ -73,9 +72,8 @@ export default function IdentityBento() {
         </a>
         <a
           href="#contact"
-          className="symbiote-cta symbiote-cta--hero btn-ghost w-auto rounded-full px-4 py-2.5 text-[12px] font-medium max-[369px]:w-full bento:px-3.5 lg:px-4"
+          className="hero-cta btn-ghost w-auto rounded-full px-4 py-2.5 text-[12px] font-medium max-[369px]:w-full bento:px-3.5 lg:px-4"
         >
-          <SymbioteSurface variant="hero" />
           Get in touch
         </a>
       </div>
