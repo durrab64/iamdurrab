@@ -219,7 +219,7 @@ export default function ProjectsBento() {
             animate={{ opacity: 1, y: 0 }}
             exit={reduce ? undefined : { opacity: 0, y: -4 }}
             transition={{ duration: reduce ? 0 : 0.24, ease: 'easeOut' }}
-            className="mt-3"
+            className="project-copy mt-3"
           >
             <p className="min-h-[2.4rem] text-[12px] leading-relaxed text-[var(--text-2)]">
               {activeProject.description}

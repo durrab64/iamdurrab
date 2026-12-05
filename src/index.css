@@ -80,6 +80,8 @@
 html {
   scroll-behavior: smooth;
   background: var(--void);
+  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 body {
@@ -96,6 +98,7 @@ body {
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
   overflow-x: hidden;
+  overflow-x: clip;
 }
 
 ::selection {
@@ -903,6 +906,35 @@ h2 {
   aspect-ratio: 2.75 / 1;
   min-height: 210px;
   max-height: 250px;
+}
+
+/* Reserve the tallest project copy at each width so rotation cannot shift the page. */
+.project-copy {
+  min-height: 4.2125rem;
+}
+
+@media (max-width: 358px) {
+  .project-copy {
+    min-height: 9.28125rem;
+  }
+}
+
+@media (min-width: 359px) and (max-width: 425px) {
+  .project-copy {
+    min-height: 8.0625rem;
+  }
+}
+
+@media (min-width: 426px) and (max-width: 470px) {
+  .project-copy {
+    min-height: 6.84375rem;
+  }
+}
+
+@media (min-width: 471px) and (max-width: 642px) {
+  .project-copy {
+    min-height: 5.43125rem;
+  }
 }
 
 @media (min-width: 40rem) {
