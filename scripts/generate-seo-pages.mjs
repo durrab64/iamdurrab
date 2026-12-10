@@ -288,6 +288,21 @@ function renderPage(html, page) {
     'twitter:description'
   )
 
+  if (page.imageAlt) {
+    output = replaceOnce(
+      output,
+      /<meta property="og:image:alt" content="[^"]*"\s*\/?>/,
+      `<meta property="og:image:alt" content="${escapeHtml(page.imageAlt)}" />`,
+      'og:image:alt'
+    )
+    output = replaceOnce(
+      output,
+      /<meta name="twitter:image:alt" content="[^"]*"\s*\/?>/,
+      `<meta name="twitter:image:alt" content="${escapeHtml(page.imageAlt)}" />`,
+      'twitter:image:alt'
+    )
+  }
+
   if (page.tags?.length) {
     const tags = page.tags
       .map(
@@ -349,6 +364,7 @@ const pages = [
     keywords: `${post.tags.join(', ')}, DURRAB journal, Muhammad Durrab Rehan`,
     type: 'article',
     robots: 'index, follow, max-image-preview:large',
+    imageAlt: `${post.title} — DURRAB. Journal`,
     tags: post.tags,
     publishedTime: post.createdAt,
     modifiedTime: post.createdAt,
@@ -365,6 +381,7 @@ for (const page of pages) {
 
 const notFoundHtml = baseHtml
   .replace(/<script type="application\/ld\+json" data-home-jsonld="true">[\s\S]*?<\/script>\s*/, '')
+  .replace(/<script type="application\/ld\+json" data-site-jsonld="true">[\s\S]*?<\/script>\s*/, '')
   .replace(/<title>[\s\S]*?<\/title>/, '<title>Page Not Found | DURRAB.</title>')
   .replace(
     /<meta name="description" content="[^"]*"\s*\/?>/,

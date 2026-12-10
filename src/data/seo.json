@@ -28,7 +28,6 @@
       "robots": "index, follow, max-image-preview:large"
     },
     "notFound": {
-      "path": "/404",
       "title": "Page Not Found | DURRAB.",
       "description": "The page you requested could not be found. Return to the DURRAB. portfolio.",
       "keywords": "DURRAB",

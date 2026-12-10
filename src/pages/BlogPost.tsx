@@ -1,8 +1,9 @@
 import React from 'react'
-import { useParams, Link, Navigate } from 'react-router-dom'
+import { useParams, Link } from 'react-router-dom'
 import { useBlog } from '../lib/BlogContext'
 import { ArrowLeft, ArrowUpRight, Heart } from 'lucide-react'
 import Reveal from '../components/Reveal'
+import NotFound from './NotFound'
 import { routeSeo, useSeo, SITE_URL } from '../lib/seo'
 
 function renderMarkdown(md: string, skipHeading?: string) {
@@ -109,7 +110,7 @@ export default function BlogPost() {
       : routeSeo.notFound
   )
 
-  if (!post) return <Navigate to="/blog" replace />
+  if (!post) return <NotFound />
 
   const more = posts.filter((p) => p.id !== post.id).slice(0, 2)
 
@@ -263,9 +264,9 @@ export default function BlogPost() {
               {more.map((p) => (
                 <Link key={p.id} to={`/blog/${p.slug}`} className="journal-entry group block border-t border-[var(--line)] py-7">
                   <p className="eyebrow !text-[9px]">{p.tags[0] ?? 'Journal'}</p>
-                  <h3 className="mt-4 text-2xl font-medium tracking-tight group-hover:text-[var(--lavender)] transition-colors">
+                  <h2 className="mt-4 text-2xl font-medium tracking-tight group-hover:text-[var(--lavender)] transition-colors">
                     {p.title}
-                  </h3>
+                  </h2>
                   <p className="mt-2 text-sm text-[var(--text-2)] leading-relaxed">{p.excerpt}</p>
                   <span className="mt-4 inline-flex items-center gap-1.5 text-[10px] font-mono uppercase tracking-[0.14em] text-[var(--text-3)] group-hover:text-[var(--lavender)] transition-colors">
                     Read entry <ArrowUpRight size={11} />

@@ -36,7 +36,7 @@ export const homeJsonLd = {
 export type SeoConfig = {
   title: string
   description: string
-  path: string
+  path?: string
   keywords?: string
   type?: string
   robots?: string
@@ -72,6 +72,38 @@ function setCanonical(href: string) {
   element.setAttribute('href', href)
 }
 
+function removeCanonical() {
+  document.head.querySelector('link[rel="canonical"]')?.remove()
+}
+
+/**
+ * The static Person/WebSite graph belongs to indexable pages. Error pages
+ * remove it; navigating back re-adds the copy captured from the document.
+ */
+const SITE_JSON_LD_SELECTOR = 'script[data-site-jsonld]'
+const initialSiteJsonLd =
+  typeof document !== 'undefined'
+    ? (document.head.querySelector<HTMLScriptElement>(SITE_JSON_LD_SELECTOR)?.textContent ??
+      null)
+    : null
+
+function syncSiteJsonLd(indexable: boolean) {
+  const existing = document.head.querySelector(SITE_JSON_LD_SELECTOR)
+
+  if (!indexable) {
+    existing?.remove()
+    return
+  }
+
+  if (existing || !initialSiteJsonLd) return
+
+  const script = document.createElement('script')
+  script.type = 'application/ld+json'
+  script.dataset.siteJsonld = 'true'
+  script.textContent = initialSiteJsonLd
+  document.head.appendChild(script)
+}
+
 /**
  * Keeps the document head in sync with the active React Router page.
  * Static metadata in index.html covers the homepage and social crawlers;
@@ -92,7 +124,7 @@ export function useSeo({
   tags,
   jsonLd,
 }: SeoConfig) {
-  const canonical = absoluteUrl(path)
+  const canonical = path ? absoluteUrl(path) : null
   const imageUrl = image.startsWith('http') ? image : absoluteUrl(image)
   const jsonLdString = jsonLd ? JSON.stringify(jsonLd) : ''
   const tagsKey = tags?.join('|') ?? ''
@@ -103,14 +135,23 @@ export function useSeo({
     setMeta('name', 'keywords', keywords)
     setMeta('name', 'author', PERSON_NAME)
     setMeta('name', 'robots', robots)
-    setCanonical(canonical)
+    if (canonical) {
+      setCanonical(canonical)
+    } else {
+      removeCanonical()
+    }
+    syncSiteJsonLd(!robots.includes('noindex'))
 
     setMeta('property', 'og:site_name', SITE_NAME)
     setMeta('property', 'og:locale', 'en_US')
     setMeta('property', 'og:type', type)
     setMeta('property', 'og:title', title)
     setMeta('property', 'og:description', description)
-    setMeta('property', 'og:url', canonical)
+    if (canonical) {
+      setMeta('property', 'og:url', canonical)
+    } else {
+      document.head.querySelector('meta[property="og:url"]')?.remove()
+    }
     setMeta('property', 'og:image', imageUrl)
     setMeta('property', 'og:image:secure_url', imageUrl)
     setMeta('property', 'og:image:width', '1200')

@@ -3,13 +3,44 @@ import { Link } from 'react-router-dom'
 import { useBlog } from '../lib/BlogContext'
 import { ArrowUpRight, Search, X } from 'lucide-react'
 import Reveal from '../components/Reveal'
-import { routeSeo, useSeo } from '../lib/seo'
+import { routeSeo, useSeo, SITE_URL } from '../lib/seo'
 
 export default function Blog() {
-  useSeo(routeSeo.blog)
   const { posts } = useBlog()
   const [q, setQ] = useState('')
   const [tag, setTag] = useState<string | null>(null)
+
+  const jsonLd = useMemo(
+    () => ({
+      '@context': 'https://schema.org',
+      '@type': 'CollectionPage',
+      '@id': `${SITE_URL}/blog#collection`,
+      url: `${SITE_URL}/blog`,
+      name: routeSeo.blog.title,
+      description: routeSeo.blog.description,
+      isPartOf: { '@id': `${SITE_URL}/#website` },
+      about: { '@id': `${SITE_URL}/#person` },
+      inLanguage: 'en',
+      mainEntity: {
+        '@type': 'Blog',
+        '@id': `${SITE_URL}/blog#blog`,
+        name: 'DURRAB. Journal',
+        url: `${SITE_URL}/blog`,
+        blogPost: posts.map((post) => ({
+          '@type': 'BlogPosting',
+          '@id': `${SITE_URL}/blog/${post.slug}#article`,
+          headline: post.title,
+          description: post.excerpt,
+          url: `${SITE_URL}/blog/${post.slug}`,
+          datePublished: post.createdAt,
+          author: { '@type': 'Person', name: post.author },
+        })),
+      },
+    }),
+    [posts],
+  )
+
+  useSeo({ ...routeSeo.blog, jsonLd })
 
   const allTags = useMemo(() => Array.from(new Set(posts.flatMap((p) => p.tags))), [posts])
 
