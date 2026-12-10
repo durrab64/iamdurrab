@@ -1,10 +1,13 @@
 import { useState } from 'react'
 import { BentoCard } from './BentoPrimitives'
 
+const PORTRAIT_SIZES =
+  '(min-width: 1200px) 280px, (min-width: 900px) 37vw, (min-width: 768px) 35vw, 100vw'
+
 const imageProps = {
   alt: 'Muhammad Durrab Rehan photographed outdoors in violet light',
-  width: 1080,
-  height: 1440,
+  width: 900,
+  height: 1200,
   loading: 'eager',
   decoding: 'async',
   fetchPriority: 'high',
@@ -22,7 +25,11 @@ export default function PortraitBento() {
           <img src="/images/portrait.jpg" {...imageProps} />
         ) : (
           <picture>
-            <source srcSet="/images/portrait.webp" type="image/webp" />
+            <source
+              srcSet="/images/portrait-480.webp 480w, /images/portrait-768.webp 768w, /images/portrait.webp 900w"
+              sizes={PORTRAIT_SIZES}
+              type="image/webp"
+            />
             <img
               src="/images/portrait.jpg"
               {...imageProps}

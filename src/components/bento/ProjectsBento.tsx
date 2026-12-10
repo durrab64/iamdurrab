@@ -6,13 +6,26 @@ import {
   type KeyboardEvent,
   type MouseEvent,
 } from 'react'
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
+import { AnimatePresence, m, useReducedMotion } from 'framer-motion'
 import { ArrowUpRight, Pause, Play } from 'lucide-react'
 import { GithubIcon } from '../BrandIcons'
 import { projects } from '../../data/projects'
 import { BentoCard, BentoLabel } from './BentoPrimitives'
 
 const AUTO_MS = 2000
+const PROJECT_IMAGE_SIZES =
+  '(min-width: 1200px) 440px, (min-width: 768px) calc(100vw - 140px), 100vw'
+
+/** Responsive WebP candidates that mirror the files in public/images. */
+function projectImageSrcSet(project: { image?: string; imageWidth?: number }) {
+  if (!project.image) return undefined
+  const base = project.image.replace(/\.jpe?g$/i, '')
+  const width = project.imageWidth ?? 1440
+  const candidates = [480, 768, 1200]
+    .filter((candidate) => candidate < width)
+    .map((candidate) => `${base}-${candidate}.webp ${candidate}w`)
+  return [...candidates, `${base}.webp ${width}w`].join(', ')
+}
 
 export default function ProjectsBento() {
   const [active, setActive] = useState(0)
@@ -42,13 +55,27 @@ export default function ProjectsBento() {
     activeRef.current = active
   }, [active])
 
+  // Warm the next slide once the page is idle, using the same responsive
+  // WebP source the picture will render so nothing is fetched twice.
   useEffect(() => {
-    projects.forEach((project) => {
-      if (!project.image) return
+    const next = projects[(active + 1) % projects.length]
+    const srcSet = projectImageSrcSet(next)
+    if (!next.image || !srcSet) return
+
+    const preload = () => {
       const image = new Image()
-      image.src = project.image
-    })
-  }, [])
+      image.sizes = PROJECT_IMAGE_SIZES
+      image.srcset = srcSet
+      image.src = next.image!
+    }
+
+    if ('requestIdleCallback' in window) {
+      const id = window.requestIdleCallback(preload, { timeout: 2500 })
+      return () => window.cancelIdleCallback(id)
+    }
+    const id = setTimeout(preload, 1200)
+    return () => clearTimeout(id)
+  }, [active])
 
   useEffect(() => {
     if (paused) return
@@ -91,7 +118,7 @@ export default function ProjectsBento() {
 
   const renderProjectImage = (index: number, isActive: boolean) => {
     const project = projects[index]
-    const webpImage = project.image?.replace(/\.jpe?g$/i, '.webp')
+    const webpSrcSet = projectImageSrcSet(project)
     return failed[project.id] ? (
       <div className="flex h-full w-full items-center justify-center bg-[radial-gradient(circle_at_50%_40%,rgba(84,38,168,0.34),rgba(8,7,13,0.96)_70%)]">
         <span className="font-serif text-7xl text-[var(--lavender)]/30">
@@ -100,7 +127,9 @@ export default function ProjectsBento() {
       </div>
     ) : (
       <picture className="block h-full w-full">
-        {webpImage && <source srcSet={webpImage} type="image/webp" />}
+        {webpSrcSet && (
+          <source srcSet={webpSrcSet} sizes={PROJECT_IMAGE_SIZES} type="image/webp" />
+        )}
         <img
           src={project.image}
           alt={isActive ? project.imageAlt || `${project.name} preview` : ''}
@@ -174,7 +203,7 @@ export default function ProjectsBento() {
                 {renderProjectImage(outgoing, false)}
               </div>
             )}
-            <motion.div
+            <m.div
               key={activeProject.id}
               className="absolute inset-0"
               initial={reduce || outgoing === null ? false : { opacity: 0, scale: 1.015 }}
@@ -185,11 +214,11 @@ export default function ProjectsBento() {
               }}
             >
               {renderProjectImage(active, true)}
-            </motion.div>
+            </m.div>
 
             <div className="project-caption pointer-events-none absolute inset-x-0 bottom-0 px-4 pb-3.5 pt-16">
               <AnimatePresence mode="wait" initial={false}>
-                <motion.div
+                <m.div
                   key={activeProject.id}
                   initial={reduce ? false : { opacity: 0, y: 8 }}
                   animate={{ opacity: 1, y: 0 }}
@@ -206,14 +235,14 @@ export default function ProjectsBento() {
                   <p className="mt-1 font-mono text-[9px] uppercase tracking-[0.16em] text-[var(--lavender)]">
                     {activeProject.tagline}
                   </p>
-                </motion.div>
+                </m.div>
               </AnimatePresence>
             </div>
           </div>
         </div>
 
         <AnimatePresence mode="wait" initial={false}>
-          <motion.div
+          <m.div
             key={activeProject.id}
             initial={reduce ? false : { opacity: 0, y: 6 }}
             animate={{ opacity: 1, y: 0 }}
@@ -234,7 +263,7 @@ export default function ProjectsBento() {
                 </span>
               ))}
             </div>
-          </motion.div>
+          </m.div>
         </AnimatePresence>
 
         <div
@@ -256,7 +285,7 @@ export default function ProjectsBento() {
                 onMouseEnter={() => selectProject(index)}
                 onClick={() => selectProject(index)}
                 onKeyDown={(event) => onTabKeyDown(event, index)}
-                className={`relative overflow-hidden rounded-lg border px-2.5 py-2 text-left transition-colors ${
+                className={`relative overflow-hidden rounded-lg border px-2.5 py-2 text-left transition-[background-color,color] ${
                   isActive
                     ? 'border-[var(--line-strong)] bg-white/[0.05]'
                     : 'border-transparent hover:border-[var(--line)] hover:bg-white/[0.02]'

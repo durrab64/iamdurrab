@@ -9,6 +9,7 @@
   author: string
   year: string
   image?: string
+  imageWidth?: number
   imageAlt?: string
   imagePosition?: string
   metric?: string
@@ -29,6 +30,7 @@ export const projects: Project[] = [
     author: 'Muhammad Durrab Rehan',
     year: '2026',
     image: '/images/work-tekken8mains.jpg',
+    imageWidth: 1440,
     imageAlt: 'MyTekken8Mains homepage with Tekken 8 roster artwork',
     kind: 'product',
     featured: true,
@@ -44,6 +46,7 @@ export const projects: Project[] = [
     author: 'Muhammad Durrab Rehan',
     year: '2025',
     image: '/images/work-deals-on-wheels.jpg',
+    imageWidth: 1200,
     imageAlt: 'Deals on Wheels — dark automotive project artwork',
     imagePosition: '50% 58%',
     kind: 'product',
@@ -60,6 +63,7 @@ export const projects: Project[] = [
     author: 'Muhammad Durrab Rehan',
     year: '2026',
     image: '/images/work-sledge-classroom.jpg',
+    imageWidth: 1440,
     imageAlt: 'Sledge Classroom homepage with course archive navigation',
     kind: 'product',
   },

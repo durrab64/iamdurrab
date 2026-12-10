@@ -1,10 +1,12 @@
-﻿import { Routes, Route } from 'react-router-dom'
+﻿import { lazy } from 'react'
+import { Routes, Route } from 'react-router-dom'
 import { BlogProvider } from './lib/BlogContext'
 import Layout from './components/Layout'
 import Home from './pages/Home'
-import Blog from './pages/Blog'
-import BlogPost from './pages/BlogPost'
-import NotFound from './pages/NotFound'
+
+const Blog = lazy(() => import('./pages/Blog'))
+const BlogPost = lazy(() => import('./pages/BlogPost'))
+const NotFound = lazy(() => import('./pages/NotFound'))
 
 export default function App() {
   return (

@@ -1,4 +1,4 @@
-import { motion, useReducedMotion } from 'framer-motion'
+import { m, useReducedMotion } from 'framer-motion'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import IdentityBento from '../components/bento/IdentityBento'
 import PortraitBento from '../components/bento/PortraitBento'
@@ -121,7 +121,7 @@ function Cell({
   }, [reveal, scrolledPast])
 
   return (
-    <motion.div
+    <m.div
       ref={ref}
       className={className}
       custom={direction}
@@ -135,6 +135,6 @@ function Cell({
       }
     >
       {children}
-    </motion.div>
+    </m.div>
   )
 }

@@ -1,6 +1,6 @@
-﻿import { useEffect } from 'react'
+﻿import { Suspense, useEffect } from 'react'
 import { Outlet, useLocation } from 'react-router-dom'
-import { motion, useReducedMotion } from 'framer-motion'
+import { m, useReducedMotion } from 'framer-motion'
 import { useCardGlow } from '../lib/useCardGlow'
 import Navbar from './Navbar'
 import Footer from './Footer'
@@ -47,14 +47,16 @@ export default function Layout() {
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:top-3 focus:left-3 focus:z-[100] btn-primary px-4 py-2 rounded-lg text-sm">Skip to content</a>
       <Navbar />
       <main id="main" className="flex-1 pt-[76px]">
-        <motion.div
+        <m.div
           key={loc.pathname}
           initial={isHome || reduce ? false : { opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ duration: 0.45, ease: 'easeOut' }}
         >
-          <Outlet />
-        </motion.div>
+          <Suspense fallback={null}>
+            <Outlet />
+          </Suspense>
+        </m.div>
       </main>
       <Footer />
     </div>

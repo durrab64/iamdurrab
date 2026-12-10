@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useReducedMotion } from 'framer-motion'
 import { useMediaQuery } from '../../lib/useMediaQuery'
 import { useShaderSurface } from '../../lib/useShaderSurface'
@@ -10,9 +10,25 @@ export default function HeroSymbiote() {
 
   const target = useRef({ x: 0.72, y: 0.38, hover: 0 })
   const smooth = useRef({ x: 0.72, y: 0.38, hover: 0 })
+  const [idle, setIdle] = useState(false)
+
+  // The shader is decorative: wait for idle so compiling it never competes
+  // with the first paint, then fade the canvas in exactly as before.
+  useEffect(() => {
+    const enable = () => setIdle(true)
+
+    if ('requestIdleCallback' in window) {
+      const id = window.requestIdleCallback(enable, { timeout: 1500 })
+      return () => window.cancelIdleCallback(id)
+    }
+
+    const id = setTimeout(enable, 800)
+    return () => clearTimeout(id)
+  }, [])
 
   const { canvasRef } = useShaderSurface({
     fragmentShader: heroFragmentShader,
+    enabled: idle,
     getUniforms: () => {
       smooth.current.x += (target.current.x - smooth.current.x) * 0.055
       smooth.current.y += (target.current.y - smooth.current.y) * 0.055
