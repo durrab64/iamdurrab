@@ -20,11 +20,11 @@ export default function Footer() {
           <div className="md:col-span-3">
             <p className="eyebrow mb-3">Explore</p>
             <div className="flex flex-wrap gap-x-4 gap-y-2 text-[13px] text-[var(--text-2)]">
-              <Link to="/#about" className="link-underline w-fit">About</Link>
-              <Link to="/#work" className="link-underline w-fit">Work</Link>
-              <Link to="/#skills" className="link-underline w-fit">Skills</Link>
-              <Link to="/blog" className="link-underline w-fit">Writing</Link>
-              <Link to="/#contact" className="link-underline w-fit">Contact</Link>
+              <Link to="/#about" className="hit-area link-underline w-fit">About</Link>
+              <Link to="/#work" className="hit-area link-underline w-fit">Work</Link>
+              <Link to="/#skills" className="hit-area link-underline w-fit">Skills</Link>
+              <Link to="/blog" className="hit-area link-underline w-fit">Writing</Link>
+              <Link to="/#contact" className="hit-area link-underline w-fit">Contact</Link>
             </div>
           </div>
 
@@ -36,12 +36,12 @@ export default function Footer() {
 
         <div className="hairline mt-6 mb-4" />
 
-        <div className="flex flex-col gap-3 text-[9px] font-mono uppercase tracking-[0.16em] text-[var(--text-3)] sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-3 text-[10px] font-mono uppercase tracking-[0.16em] text-[var(--text-3)] sm:flex-row sm:items-center sm:justify-between">
           <p>© {currentYear} Muhammad Durrab Rehan</p>
           <p className="hidden md:block">React · TypeScript · Vite</p>
           <button
             onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-            className="inline-flex w-fit items-center gap-2 transition-colors hover:text-[var(--lavender)]"
+            className="hit-area inline-flex w-fit items-center gap-2 transition-colors hover:text-[var(--lavender)]"
           >
             Back to top <ArrowUp size={11} />
           </button>

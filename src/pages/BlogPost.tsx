@@ -151,11 +151,11 @@ export default function BlogPost() {
             <Reveal delay={0.22}>
               <div className="mt-10 flex flex-wrap items-center gap-x-8 gap-y-3 border-t border-[var(--line)] pt-6">
                 <div>
-                  <p className="eyebrow !text-[9px]">Written by</p>
+                  <p className="eyebrow !text-[10px]">Written by</p>
                   <p className="mt-1 text-sm text-[var(--text)]">{post.author}</p>
                 </div>
                 <div>
-                  <p className="eyebrow !text-[9px]">Published</p>
+                  <p className="eyebrow !text-[10px]">Published</p>
                   <p className="mt-1 text-sm text-[var(--text-2)]">
                     {new Date(post.createdAt).toLocaleDateString('en-US', {
                       month: 'long',
@@ -165,7 +165,7 @@ export default function BlogPost() {
                   </p>
                 </div>
                 <div>
-                  <p className="eyebrow !text-[9px]">Reading time</p>
+                  <p className="eyebrow !text-[10px]">Reading time</p>
                   <p className="mt-1 text-sm text-[var(--text-2)]">
                     {Math.max(1, Math.ceil(post.content.split(/\s+/).length / 200))} min
                   </p>
@@ -195,7 +195,7 @@ export default function BlogPost() {
           <div className="article-sidebar order-2 lg:order-1 lg:col-span-3">
             <div className="lg:sticky lg:top-28 space-y-6">
               <div className="border-t border-[var(--line)] pt-5">
-                <p className="eyebrow !text-[9px] mb-3">In this entry</p>
+                <p className="eyebrow !text-[10px] mb-3">In this entry</p>
                 <div className="space-y-2">
                   {post.content
                     .split('\n')
@@ -212,12 +212,12 @@ export default function BlogPost() {
                 </div>
               </div>
               <div className="border-t border-[var(--line)] pt-5">
-                <p className="eyebrow !text-[9px] mb-3">Share</p>
+                <p className="eyebrow !text-[10px] mb-3">Share</p>
                 <button
                   onClick={() => {
                     navigator.clipboard?.writeText(window.location.href)
                   }}
-                  className="text-xs text-[var(--text-2)] hover:text-[var(--lavender)] transition-colors inline-flex items-center gap-1.5"
+                  className="hit-area text-xs text-[var(--text-2)] hover:text-[var(--lavender)] transition-colors inline-flex items-center gap-1.5"
                 >
                   Copy link <ArrowUpRight size={11} />
                 </button>
@@ -263,7 +263,7 @@ export default function BlogPost() {
             <div className="mt-10 grid md:grid-cols-2 gap-x-10">
               {more.map((p) => (
                 <Link key={p.id} to={`/blog/${p.slug}`} className="journal-entry group block border-t border-[var(--line)] py-7">
-                  <p className="eyebrow !text-[9px]">{p.tags[0] ?? 'Journal'}</p>
+                  <p className="eyebrow !text-[10px]">{p.tags[0] ?? 'Journal'}</p>
                   <h2 className="mt-4 text-2xl font-medium tracking-tight group-hover:text-[var(--lavender)] transition-colors">
                     {p.title}
                   </h2>

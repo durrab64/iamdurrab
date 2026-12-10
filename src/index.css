@@ -761,7 +761,7 @@ h2 {
 .portrait-card__meta,
 .portrait-card__role {
   font-family: "Space Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 9px;
+  font-size: 10px;
   letter-spacing: 0.18em;
   text-transform: uppercase;
 }
@@ -1549,6 +1549,37 @@ select:focus {
   background: #4a3a63;
 }
 
+/* WCAG 2.5.8: expand the pointer target of a small control to at least
+   24px without changing its visible size or the surrounding layout. */
+.hit-area {
+  position: relative;
+}
+
+.hit-area::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 0;
+  right: 0;
+  height: max(100%, 24px);
+  transform: translateY(-50%);
+}
+
+/* Upward-only variant for controls that sit directly above another target. */
+.hit-area-up::before {
+  top: auto;
+  bottom: 0;
+  transform: none;
+}
+
+/* Cards scale from 0.97 during their entrance animation; 25px local keeps
+   the effective target at >=24px throughout that transform. */
+.hit-area-lg::before {
+  left: -0.5px;
+  right: -0.5px;
+  height: max(100%, 25px);
+}
+
 /* ---------- focus / motion ---------- */
 :focus-visible {
   outline: 2px solid rgba(201, 184, 255, 0.8);
@@ -2211,7 +2242,7 @@ input,
 textarea,
 select {
   background: rgba(8, 7, 13, 0.68);
-  border-color: rgba(216, 214, 229, 0.11);
+  border-color: rgba(216, 214, 229, 0.45);
 }
 
 input:focus,

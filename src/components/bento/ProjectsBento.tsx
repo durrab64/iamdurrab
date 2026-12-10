@@ -171,7 +171,7 @@ export default function ProjectsBento() {
           label="Selected Work"
           right={
             <div className="flex items-center gap-2">
-              <span className="hidden font-mono text-[9px] uppercase tracking-[0.16em] text-[var(--text-3)] sm:inline">
+              <span className="hidden font-mono text-[10px] uppercase tracking-[0.16em] text-[var(--text-3)] sm:inline">
                 {paused ? 'Paused' : 'Auto'}
               </span>
               {!reduce && (
@@ -187,7 +187,7 @@ export default function ProjectsBento() {
                       ? 'Resume automatic project rotation'
                       : 'Pause automatic project rotation'
                   }
-                  className="inline-flex h-6 w-6 items-center justify-center rounded-full border border-[var(--line)] text-[var(--text-3)] transition-colors hover:border-[var(--line-strong)] hover:text-[var(--lavender)]"
+                  className="hit-area hit-area-lg inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-[var(--line)] text-[var(--text-3)] transition-colors hover:border-[var(--line-strong)] hover:text-[var(--lavender)]"
                 >
                   {userPaused ? <Play size={10} /> : <Pause size={10} />}
                 </button>
@@ -225,14 +225,14 @@ export default function ProjectsBento() {
                   exit={reduce ? undefined : { opacity: 0, y: -6 }}
                   transition={{ duration: reduce ? 0 : 0.28, ease: 'easeOut' }}
                 >
-                  <p className="font-mono text-[9px] uppercase tracking-[0.16em] text-[var(--text-3)]">
+                  <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-[var(--text-3)]">
                     0{active + 1} / {activeProject.year} ·{' '}
                     <span className="capitalize">{activeProject.kind}</span>
                   </p>
                   <h2 className="mt-1 font-serif text-[clamp(1.5rem,2.6vw,2.1rem)] leading-[0.95] text-[var(--text)]">
                     {activeProject.name}
                   </h2>
-                  <p className="mt-1 font-mono text-[9px] uppercase tracking-[0.16em] text-[var(--lavender)]">
+                  <p className="mt-1 font-mono text-[10px] uppercase tracking-[0.16em] text-[var(--lavender)]">
                     {activeProject.tagline}
                   </p>
                 </m.div>
@@ -287,15 +287,15 @@ export default function ProjectsBento() {
                 onKeyDown={(event) => onTabKeyDown(event, index)}
                 className={`relative overflow-hidden rounded-lg border px-2.5 py-2 text-left transition-[background-color,color] ${
                   isActive
-                    ? 'border-[var(--line-strong)] bg-white/[0.05]'
+                    ? 'border-[rgba(203,188,242,0.45)] bg-white/[0.05]'
                     : 'border-transparent hover:border-[var(--line)] hover:bg-white/[0.02]'
                 }`}
               >
-                <span className="font-mono text-[9px] tracking-[0.14em] text-[var(--text-3)]">
+                <span className="font-mono text-[10px] tracking-[0.14em] text-[var(--text-3)]">
                   0{index + 1}
                 </span>
                 <span
-                  className={`mt-0.5 block break-words text-[9px] font-medium leading-tight sm:text-[10px] ${
+                  className={`mt-0.5 block break-words text-[10px] font-medium leading-tight sm:text-[10px] ${
                     isActive ? 'text-[var(--text)]' : 'text-[var(--text-2)]'
                   }`}
                 >
@@ -323,7 +323,7 @@ export default function ProjectsBento() {
                 target="_blank"
                 rel="noreferrer"
                 onClick={stopPropagation}
-                className="inline-flex items-center gap-1.5 text-[11px] text-[var(--text)] transition-colors hover:text-[var(--lavender)]"
+                className="hit-area inline-flex items-center gap-1.5 text-[11px] text-[var(--text)] transition-colors hover:text-[var(--lavender)]"
               >
                 Live site <ArrowUpRight size={11} />
               </a>
@@ -334,13 +334,13 @@ export default function ProjectsBento() {
                 target="_blank"
                 rel="noreferrer"
                 onClick={stopPropagation}
-                className="inline-flex items-center gap-1.5 text-[11px] text-[var(--text-2)] transition-colors hover:text-[var(--lavender)]"
+                className="hit-area inline-flex items-center gap-1.5 text-[11px] text-[var(--text-2)] transition-colors hover:text-[var(--lavender)]"
               >
                 <GithubIcon size={11} /> Source
               </a>
             )}
           </div>
-          <span className="font-mono text-[9px] uppercase tracking-[0.14em] text-[var(--text-3)]">
+          <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[var(--text-3)]">
             0{active + 1} / 0{projects.length}
           </span>
         </div>

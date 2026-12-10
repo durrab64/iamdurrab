@@ -97,7 +97,7 @@ export default function Blog() {
               aria-label="Search journal entries"
             />
             {q && (
-              <button onClick={() => setQ('')} className="absolute right-3 top-1/2 -translate-y-1/2 text-[var(--text-3)] hover:text-white" aria-label="Clear search">
+              <button onClick={() => setQ('')} className="absolute right-1.5 top-1/2 -translate-y-1/2 p-1.5 text-[var(--text-3)] hover:text-white" aria-label="Clear search">
                 <X size={14} />
               </button>
             )}
@@ -106,7 +106,7 @@ export default function Blog() {
             <button
               onClick={() => setTag(null)}
               aria-pressed={!tag}
-              className={`journal-filter text-[10px] font-mono uppercase tracking-[0.16em] transition-colors ${!tag ? 'text-[var(--lavender)]' : 'text-[var(--text-3)] hover:text-[var(--text-2)]'}`}
+              className={`journal-filter inline-flex min-h-6 items-center text-[10px] font-mono uppercase tracking-[0.16em] transition-colors ${!tag ? 'text-[var(--lavender)]' : 'text-[var(--text-3)] hover:text-[var(--text-2)]'}`}
             >
               All
             </button>
@@ -115,7 +115,7 @@ export default function Blog() {
                 key={t}
                 onClick={() => setTag(tag === t ? null : t)}
                 aria-pressed={tag === t}
-                className={`journal-filter text-[10px] font-mono uppercase tracking-[0.16em] transition-colors ${tag === t ? 'text-[var(--lavender)]' : 'text-[var(--text-3)] hover:text-[var(--text-2)]'}`}
+                className={`journal-filter inline-flex min-h-6 items-center text-[10px] font-mono uppercase tracking-[0.16em] transition-colors ${tag === t ? 'text-[var(--lavender)]' : 'text-[var(--text-3)] hover:text-[var(--text-2)]'}`}
               >
                 {t}
               </button>
@@ -142,7 +142,7 @@ export default function Blog() {
                 <div className="md:col-span-7">
                   <div className="flex flex-wrap gap-x-3 gap-y-1 mb-4">
                     {p.tags.map((t) => (
-                      <span key={t} className="text-[9px] font-mono uppercase tracking-[0.14em] text-[var(--text-3)]">{t}</span>
+                      <span key={t} className="text-[10px] font-mono uppercase tracking-[0.14em] text-[var(--text-3)]">{t}</span>
                     ))}
                   </div>
                   <h2 className="text-2xl sm:text-3xl font-medium tracking-tight group-hover:text-[var(--lavender)] transition-colors">

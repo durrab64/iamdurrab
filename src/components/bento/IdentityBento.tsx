@@ -26,10 +26,10 @@ export default function IdentityBento() {
 
       <div className="relative flex items-start justify-between gap-4">
         <div>
-          <p className="font-mono text-[9px] uppercase tracking-[0.2em] text-[var(--text-3)]">
+          <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-[var(--text-3)]">
             Portfolio / 2026
           </p>
-          <p className="mt-1.5 font-mono text-[9px] uppercase tracking-[0.18em] text-[var(--lavender)]/80">
+          <p className="mt-1.5 font-mono text-[10px] uppercase tracking-[0.18em] text-[var(--lavender)]/80">
             Code. Compete. Create.
           </p>
         </div>
@@ -83,7 +83,7 @@ export default function IdentityBento() {
           href={profile.links.github}
           target="_blank"
           rel="noreferrer"
-          className="inline-flex items-center gap-1.5 text-[11px] text-[var(--text-2)] transition-colors hover:text-[var(--lavender)]"
+          className="hit-area inline-flex items-center gap-1.5 text-[11px] text-[var(--text-2)] transition-colors hover:text-[var(--lavender)]"
         >
           <GithubIcon size={13} /> GitHub
         </a>
@@ -91,13 +91,13 @@ export default function IdentityBento() {
           href={profile.links.linkedin}
           target="_blank"
           rel="noreferrer"
-          className="inline-flex items-center gap-1.5 text-[11px] text-[var(--text-2)] transition-colors hover:text-[var(--lavender)]"
+          className="hit-area inline-flex items-center gap-1.5 text-[11px] text-[var(--text-2)] transition-colors hover:text-[var(--lavender)]"
         >
           <LinkedinIcon size={13} /> LinkedIn
         </a>
         <a
           href={`mailto:${profile.email}`}
-          className="inline-flex items-center gap-1.5 text-[11px] text-[var(--text-2)] transition-colors hover:text-[var(--lavender)]"
+          className="hit-area inline-flex items-center gap-1.5 text-[11px] text-[var(--text-2)] transition-colors hover:text-[var(--lavender)]"
         >
           <Mail size={13} /> Email
         </a>

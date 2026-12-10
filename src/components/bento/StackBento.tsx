@@ -50,13 +50,13 @@ export default function StackBento() {
         index="03"
         label="Toolkit"
         right={
-          <span className="toolkit-hint font-mono text-[9px] uppercase tracking-[0.14em] text-[var(--text-3)]">
+          <span className="toolkit-hint font-mono text-[10px] uppercase tracking-[0.14em] text-[var(--text-3)]">
             Hover / tap
           </span>
         }
       />
 
-      <div className="stack-cloud relative mt-3 flex flex-1 flex-wrap content-center items-center justify-center gap-x-2.5 gap-y-1.5 py-3">
+      <div className="stack-cloud relative mt-3 flex flex-1 flex-wrap content-center items-center justify-center gap-x-2.5 gap-y-2 py-3">
         <div className="toolkit-field" aria-hidden="true">
           <span className="toolkit-orb" />
           <span className="toolkit-ring" />
@@ -75,7 +75,7 @@ export default function StackBento() {
               onBlur={() => setPreview(null)}
               onClick={() => setPinned((current) => (current?.label === word.label ? null : word))}
               style={{ fontSize: `max(0.75rem, min(${word.size}rem, ${word.size * 8}cqw))` }}
-              className={`-mx-1 rounded-md px-1 py-0.5 font-mono leading-none transition-[transform,color,background-color] duration-300 hover:scale-110 hover:bg-white/[0.04] hover:text-white focus-visible:scale-110 focus-visible:bg-white/[0.04] focus-visible:text-white ${
+              className={`hit-area -mx-1 rounded-md px-1 py-0.5 font-mono leading-none transition-[transform,color,background-color] duration-300 hover:scale-110 hover:bg-white/[0.04] hover:text-white focus-visible:scale-110 focus-visible:bg-white/[0.04] focus-visible:text-white ${
                 isPinned ? 'text-[var(--lavender)]' : 'text-[var(--text-2)]'
               }`}
             >
@@ -86,11 +86,11 @@ export default function StackBento() {
       </div>
 
       <div className="toolkit-status mt-auto flex items-center justify-between gap-3 border-t border-[var(--line)] pt-3">
-        <span className="inline-flex items-center gap-1.5 font-mono text-[9px] uppercase tracking-[0.14em] text-[var(--text-3)]">
+        <span className="inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.14em] text-[var(--text-3)]">
           {pinned && <span className="h-1 w-1 rounded-full bg-[var(--lavender)]" />}
           {pinned ? `Pinned · ${activeGroup}` : activeGroup ?? 'Hover a technology'}
         </span>
-        <span className="font-mono text-[9px] uppercase tracking-[0.14em] text-[var(--text-3)]">
+        <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[var(--text-3)]">
           {stackWords.length} tools
         </span>
       </div>

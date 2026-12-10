@@ -25,13 +25,13 @@ export default function AboutBento() {
       </p>
 
       <div className="mt-5 border-t border-[var(--line)] pt-4">
-        <p className="font-mono text-[9px] uppercase tracking-[0.18em] text-[var(--text-3)]">
+        <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-[var(--text-3)]">
           Currently
         </p>
         <dl className="about-now mt-3">
           {currentRows.map((row) => (
             <div key={row.label} className="about-now-row">
-              <dt className="shrink-0 font-mono text-[9px] uppercase tracking-[0.14em] text-[var(--text-3)]">
+              <dt className="shrink-0 font-mono text-[10px] uppercase tracking-[0.14em] text-[var(--text-3)]">
                 {row.label}
               </dt>
               <dd className="mt-1 text-[11px] leading-snug text-[var(--text-2)] sm:mt-0 sm:text-right">
@@ -47,7 +47,7 @@ export default function AboutBento() {
           href={profile.links.github}
           target="_blank"
           rel="noreferrer"
-          className="inline-flex items-center gap-1.5 text-[11px] text-[var(--text-2)] transition-colors hover:text-[var(--lavender)]"
+          className="hit-area inline-flex items-center gap-1.5 text-[11px] text-[var(--text-2)] transition-colors hover:text-[var(--lavender)]"
         >
           <GithubIcon size={12} /> GitHub
         </a>
@@ -55,7 +55,7 @@ export default function AboutBento() {
           href={profile.links.linkedin}
           target="_blank"
           rel="noreferrer"
-          className="inline-flex items-center gap-1.5 text-[11px] text-[var(--text-2)] transition-colors hover:text-[var(--lavender)]"
+          className="hit-area inline-flex items-center gap-1.5 text-[11px] text-[var(--text-2)] transition-colors hover:text-[var(--lavender)]"
         >
           <LinkedinIcon size={12} /> LinkedIn
         </a>
