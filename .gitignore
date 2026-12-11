@@ -18,6 +18,10 @@ dist-ssr
 coverage
 *.tsbuildinfo
 
+# Test output
+test-results
+playwright-report
+
 # Environment and private credentials
 .env
 .env.*

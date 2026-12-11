@@ -10,22 +10,10 @@ import { AnimatePresence, m, useReducedMotion } from 'framer-motion'
 import { ArrowUpRight, Pause, Play } from 'lucide-react'
 import { GithubIcon } from '../BrandIcons'
 import { projects } from '../../data/projects'
+import { PROJECT_IMAGE_SIZES, projectImageSrcSet } from '../../lib/projectImages'
 import { BentoCard, BentoLabel } from './BentoPrimitives'
 
 const AUTO_MS = 2000
-const PROJECT_IMAGE_SIZES =
-  '(min-width: 1200px) 440px, (min-width: 768px) calc(100vw - 140px), 100vw'
-
-/** Responsive WebP candidates that mirror the files in public/images. */
-function projectImageSrcSet(project: { image?: string; imageWidth?: number }) {
-  if (!project.image) return undefined
-  const base = project.image.replace(/\.jpe?g$/i, '')
-  const width = project.imageWidth ?? 1440
-  const candidates = [480, 768, 1200]
-    .filter((candidate) => candidate < width)
-    .map((candidate) => `${base}-${candidate}.webp ${candidate}w`)
-  return [...candidates, `${base}.webp ${width}w`].join(', ')
-}
 
 export default function ProjectsBento() {
   const [active, setActive] = useState(0)
