@@ -33,7 +33,14 @@ export default function Navbar() {
     return () => window.removeEventListener('scroll', onScroll)
   }, [])
 
-  useEffect(() => setOpen(false), [loc.pathname, loc.hash])
+  // Close the menu when the route changes. Adjusting state during render is
+  // React's documented pattern for resetting state from props/context; the
+  // previous location guard keeps it to a single extra render per navigation.
+  const [prevLocation, setPrevLocation] = useState(loc)
+  if (loc !== prevLocation) {
+    setPrevLocation(loc)
+    setOpen(false)
+  }
 
   // Escape closes the menu and returns focus to its toggle.
   useEffect(() => {

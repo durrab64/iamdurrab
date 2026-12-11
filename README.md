@@ -89,10 +89,10 @@ firebase deploy --only hosting:portfolio
 
 `firebase.json` includes:
 
-- SPA rewrites so React Router routes work on direct navigation and refresh
+- Explicit rewrites for the journal routes so they work on direct navigation and refresh (unknown paths return a genuine 404)
 - Static SEO pages for `/blog` and public journal articles
-- Immutable caching for hashed Vite assets
-- Short-lived caching for images
+- Immutable one-year caching for hashed Vite assets and fonts
+- 30-day caching for images
 - `no-cache` for HTML
 - Security headers for content sniffing, framing, referrers, permissions, and framing policy
 
@@ -100,5 +100,5 @@ firebase deploy --only hosting:portfolio
 
 - The contact form opens a pre-filled email draft to `mhdurrabrehan@gmail.com` via `mailto:`.
 - Selected work links to the live MyTekken8Mains and Sledge Classroom sites. Deals on Wheels links to its source because its Vercel deployment is not currently functional.
-- Journal seed dates are generated relative to the current date in the browser, so they are not used as `lastmod` values in the sitemap.
+- Journal article dates are fixed in each Markdown file's frontmatter, and the sitemap's `lastmod` values are derived from those dates.
 - The repository excludes `node_modules`, `dist`, environment files, service account keys, and other private credentials.

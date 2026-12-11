@@ -1,6 +1,6 @@
 import React from 'react'
 import { useParams, Link } from 'react-router-dom'
-import { useBlog } from '../lib/BlogContext'
+import { useBlog } from '../lib/blogContext'
 import { ArrowLeft, ArrowUpRight, Heart } from 'lucide-react'
 import Reveal from '../components/Reveal'
 import NotFound from './NotFound'

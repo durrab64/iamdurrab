@@ -1,6 +1,6 @@
 ﻿import { lazy } from 'react'
 import { Routes, Route } from 'react-router-dom'
-import { BlogProvider } from './lib/BlogContext'
+import { BlogProvider } from './lib/BlogProvider'
 import Layout from './components/Layout'
 import Home from './pages/Home'
 

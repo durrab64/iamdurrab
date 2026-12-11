@@ -26,14 +26,6 @@
   src: url("/fonts/space-mono-v1-400.woff2") format("woff2");
 }
 
-@font-face {
-  font-family: "Space Mono";
-  font-style: normal;
-  font-weight: 700;
-  font-display: swap;
-  src: url("/fonts/space-mono-v1-700.woff2") format("woff2");
-}
-
 @theme {
   --breakpoint-bento: 56.25rem;
   --font-sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;

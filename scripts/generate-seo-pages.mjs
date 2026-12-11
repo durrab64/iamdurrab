@@ -389,6 +389,31 @@ const notFoundHtml = baseHtml
   )
   .replace(/<meta name="robots" content="[^"]*"\s*\/?>/, '<meta name="robots" content="noindex, nofollow" />')
   .replace(/<link rel="canonical" href="[^"]*"\s*\/?>/, '')
+  .replace(
+    /<meta property="og:title" content="[^"]*"\s*\/?>/,
+    '<meta property="og:title" content="Page Not Found | DURRAB." />'
+  )
+  .replace(
+    /<meta property="og:description" content="[^"]*"\s*\/?>/,
+    '<meta property="og:description" content="The page you requested could not be found. Return to the DURRAB. portfolio." />'
+  )
+  .replace(/<meta property="og:url" content="[^"]*"\s*\/?>/, '')
+  .replace(
+    /<meta name="twitter:title" content="[^"]*"\s*\/?>/,
+    '<meta name="twitter:title" content="Page Not Found | DURRAB." />'
+  )
+  .replace(
+    /<meta name="twitter:description" content="[^"]*"\s*\/?>/,
+    '<meta name="twitter:description" content="The page you requested could not be found. Return to the DURRAB. portfolio." />'
+  )
+  .replace(
+    /<meta property="og:image:alt" content="[^"]*"\s*\/?>/,
+    '<meta property="og:image:alt" content="DURRAB. — Page Not Found" />'
+  )
+  .replace(
+    /<meta name="twitter:image:alt" content="[^"]*"\s*\/?>/,
+    '<meta name="twitter:image:alt" content="DURRAB. — Page Not Found" />'
+  )
 
 await writeFile(join(dist, '404.html'), notFoundHtml, 'utf8')
 

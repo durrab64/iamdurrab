@@ -1,15 +1,8 @@
-﻿import React, { createContext, useContext, useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { markdownPosts, type BlogPost } from './blogContent'
+import { BlogContext } from './blogContext'
 
 const LIKES_KEY = 'durrab-blog-likes'
-
-type Ctx = {
-  posts: BlogPost[]
-  toggleLike: (id: string) => void
-  getBySlug: (slug: string) => BlogPost | undefined
-}
-
-const BlogContext = createContext<Ctx | null>(null)
 
 function loadLikedState(): Record<string, boolean> {
   try {
@@ -44,7 +37,7 @@ function withLocalLikes(posts: BlogPost[]): BlogPost[] {
   })
 }
 
-export function BlogProvider({ children }: { children: React.ReactNode }) {
+export function BlogProvider({ children }: { children: ReactNode }) {
   const [posts, setPosts] = useState<BlogPost[]>(() => withLocalLikes(markdownPosts))
 
   const toggleLike = (id: string) => {
@@ -70,10 +63,4 @@ export function BlogProvider({ children }: { children: React.ReactNode }) {
       {children}
     </BlogContext.Provider>
   )
-}
-
-export function useBlog() {
-  const ctx = useContext(BlogContext)
-  if (!ctx) throw new Error('useBlog outside provider')
-  return ctx
 }

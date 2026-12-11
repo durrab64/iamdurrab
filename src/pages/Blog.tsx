@@ -1,6 +1,6 @@
 ﻿import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { useBlog } from '../lib/BlogContext'
+import { useBlog } from '../lib/blogContext'
 import { ArrowUpRight, Search, X } from 'lucide-react'
 import Reveal from '../components/Reveal'
 import { routeSeo, useSeo, SITE_URL } from '../lib/seo'
