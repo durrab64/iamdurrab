@@ -210,6 +210,13 @@ test.describe('runtime reliability', () => {
 
     await page.goto('/')
 
+    const parallelCompile = await page.evaluate(() => {
+      const canvas = document.createElement('canvas')
+      const gl = canvas.getContext('webgl2')
+      return gl ? gl.getExtension('KHR_parallel_shader_compile') !== null : false
+    })
+    test.skip(!parallelCompile, 'KHR_parallel_shader_compile is not available in this browser')
+
     const readPollCount = () => page.evaluate(() => window.__pollCount)
 
     // The deadline is 5s from link start, which may begin well after load on
