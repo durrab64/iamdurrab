@@ -27,8 +27,9 @@ type Options = {
 
 /**
  * Owns one WebGL2 context for a canvas. Rendering is capped by FPS and DPR,
- * pauses offscreen or in a hidden tab, and falls back silently when WebGL2
- * is unavailable. The canvas is marked with data-ready after the first draw.
+ * stops while the canvas is offscreen or the tab is hidden, and restarts after
+ * a lost context is restored. Falls back silently when WebGL2 is unavailable.
+ * The canvas is marked with data-ready after the first draw.
  */
 export function useShaderSurface({
   fragmentShader,
@@ -62,20 +63,22 @@ export function useShaderSurface({
 
     if (!gl) return
 
+    // Bumped whenever the surface is torn down or restored so stale async
+    // initialization can never render into a newer generation.
+    let generation = 0
     let bundle: ShaderProgram | null = null
     let quad: Quad | null = null
     let width = 0
     let height = 0
     let dpr = 1
     let running = true
-    let cancelled = false
     let visible = true
     let frame = 0
     let lastDraw = 0
-    const startedAt = performance.now()
+    let startedAt = performance.now()
 
     const render = (time: number) => {
-      if (!bundle || !quad || !width || !height) return
+      if (!running || !bundle || !quad || !width || !height || gl.isContextLost()) return
 
       gl.clearColor(0, 0, 0, 0)
       gl.clear(gl.COLOR_BUFFER_BIT)
@@ -95,6 +98,33 @@ export function useShaderSurface({
       if (canvas.dataset.ready !== 'true') {
         canvas.dataset.ready = 'true'
       }
+    }
+
+    const canAnimate = () => visible && !document.hidden
+
+    const loop = (now: number) => {
+      frame = 0
+      if (!running || !canAnimate()) return
+
+      const interval = 1000 / Math.max(1, fps)
+      if (now - lastDraw >= interval) {
+        lastDraw = now
+        render((now - startedAt) / 1000)
+      }
+
+      frame = requestAnimationFrame(loop)
+    }
+
+    const startLoop = () => {
+      if (staticFrame || frame || !running || !canAnimate()) return
+      if (!bundle || !quad) return
+      frame = requestAnimationFrame(loop)
+    }
+
+    const stopLoop = () => {
+      if (!frame) return
+      cancelAnimationFrame(frame)
+      frame = 0
     }
 
     const resize = () => {
@@ -120,55 +150,31 @@ export function useShaderSurface({
       if (staticFrame && bundle) render(0)
     }
 
-    const loop = (now: number) => {
-      if (!running) return
-      frame = requestAnimationFrame(loop)
-
-      if (!visible || document.hidden) return
-
-      const interval = 1000 / Math.max(1, fps)
-      if (now - lastDraw < interval) return
-      lastDraw = now
-
-      render((now - startedAt) / 1000)
+    const release = () => {
+      if (quad) {
+        gl.bindVertexArray(null)
+        gl.deleteVertexArray(quad.vao)
+        gl.deleteBuffer(quad.buffer)
+        quad = null
+      }
+      if (bundle) {
+        gl.deleteProgram(bundle.program)
+        bundle = null
+      }
     }
 
-    const onContextLost = (event: Event) => {
-      event.preventDefault()
-      cancelled = true
-      running = false
-      cancelAnimationFrame(frame)
-      delete canvas.dataset.ready
-    }
-
-    canvas.addEventListener('webglcontextlost', onContextLost)
-
-    const resizeObserver = new ResizeObserver(resize)
-    resizeObserver.observe(canvas)
-
-    let intersectionObserver: IntersectionObserver | null = null
-    if ('IntersectionObserver' in window) {
-      intersectionObserver = new IntersectionObserver(
-        (entries) => {
-          visible = entries.some((entry) => entry.isIntersecting)
-        },
-        { rootMargin: '80px' },
-      )
-      intersectionObserver.observe(canvas)
-    }
-
-    resize()
-
-    void (async () => {
+    const initialize = async (generationAtStart: number) => {
       const nextBundle = await createShaderProgramAsync(
         gl,
         fullscreenVertexShader,
         fragmentShader,
-        () => cancelled,
+        () => !running || generationAtStart !== generation,
       )
 
-      if (cancelled || !nextBundle) {
-        if (nextBundle) gl.deleteProgram(nextBundle.program)
+      if (!nextBundle) return
+
+      if (!running || generationAtStart !== generation) {
+        gl.deleteProgram(nextBundle.program)
         return
       }
 
@@ -183,43 +189,84 @@ export function useShaderSurface({
 
       quad = nextQuad
 
-      if (cancelled) {
-        gl.deleteVertexArray(quad.vao)
-        gl.deleteBuffer(quad.buffer)
-        quad = null
-        gl.deleteProgram(bundle.program)
-        bundle = null
+      if (!running || generationAtStart !== generation) {
+        release()
         return
       }
 
       resize()
 
-      if (!staticFrame) {
-        frame = requestAnimationFrame(loop)
-      } else {
+      if (staticFrame) {
         render(0)
+      } else {
+        startLoop()
       }
-    })()
+    }
+
+    const onContextLost = (event: Event) => {
+      event.preventDefault()
+      // The driver already invalidated every GPU object; do not touch them.
+      generation++
+      stopLoop()
+      bundle = null
+      quad = null
+      delete canvas.dataset.ready
+    }
+
+    const onContextRestored = () => {
+      if (!running) return
+      generation++
+      lastDraw = 0
+      startedAt = performance.now()
+      resize()
+      void initialize(generation)
+    }
+
+    const onVisibilityChange = () => {
+      if (document.hidden) {
+        stopLoop()
+      } else {
+        startLoop()
+      }
+    }
+
+    canvas.addEventListener('webglcontextlost', onContextLost)
+    canvas.addEventListener('webglcontextrestored', onContextRestored)
+    document.addEventListener('visibilitychange', onVisibilityChange)
+
+    const resizeObserver = new ResizeObserver(resize)
+    resizeObserver.observe(canvas)
+
+    let intersectionObserver: IntersectionObserver | null = null
+    if ('IntersectionObserver' in window) {
+      intersectionObserver = new IntersectionObserver(
+        (entries) => {
+          visible = entries.some((entry) => entry.isIntersecting)
+          if (visible) {
+            startLoop()
+          } else {
+            stopLoop()
+          }
+        },
+        { rootMargin: '80px' },
+      )
+      intersectionObserver.observe(canvas)
+    }
+
+    resize()
+    void initialize(0)
 
     return () => {
-      cancelled = true
       running = false
-      cancelAnimationFrame(frame)
+      generation++
+      stopLoop()
       resizeObserver.disconnect()
       intersectionObserver?.disconnect()
+      document.removeEventListener('visibilitychange', onVisibilityChange)
       canvas.removeEventListener('webglcontextlost', onContextLost)
+      canvas.removeEventListener('webglcontextrestored', onContextRestored)
       delete canvas.dataset.ready
-
-      if (quad) {
-        gl.bindVertexArray(null)
-        gl.deleteVertexArray(quad.vao)
-        gl.deleteBuffer(quad.buffer)
-        quad = null
-      }
-      if (bundle) {
-        gl.deleteProgram(bundle.program)
-        bundle = null
-      }
+      release()
       gl.getExtension('WEBGL_lose_context')?.loseContext()
     }
   }, [enabled, fragmentShader, maxDpr, fps, staticFrame])

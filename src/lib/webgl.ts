@@ -35,6 +35,9 @@ type ParallelShaderCompile = {
 
 const PROGRAM_POLL_MS = 100
 
+/** Upper bound for driver-side linking before the shader is abandoned. */
+const PROGRAM_TIMEOUT_MS = 5000
+
 const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms))
 
 /**
@@ -85,6 +88,9 @@ export async function createShaderProgramAsync(
   gl.deleteShader(vertex)
   gl.deleteShader(fragment)
 
+  // Measured from link start so a stalled driver cannot poll forever.
+  const deadline = performance.now() + PROGRAM_TIMEOUT_MS
+
   const parallel = gl.getExtension('KHR_parallel_shader_compile') as ParallelShaderCompile | null
   if (parallel) {
     await waitForIdle()
@@ -93,7 +99,7 @@ export async function createShaderProgramAsync(
       return null
     }
     while (!gl.getProgramParameter(program, parallel.COMPLETION_STATUS_KHR)) {
-      if (isCancelled() || gl.isContextLost()) {
+      if (isCancelled() || gl.isContextLost() || performance.now() >= deadline) {
         gl.deleteProgram(program)
         return null
       }

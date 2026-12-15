@@ -22,9 +22,11 @@ export default function ProjectsBento() {
   const [focused, setFocused] = useState(false)
   const [userPaused, setUserPaused] = useState(false)
   const [failed, setFailed] = useState<Record<string, boolean>>({})
+  const [inView, setInView] = useState(true)
   const reduce = useReducedMotion() ?? false
-  const paused = reduce || userPaused || hovered || focused
+  const paused = reduce || userPaused || hovered || focused || !inView
 
+  const cardRef = useRef<HTMLDivElement | null>(null)
   const tabRefs = useRef<Array<HTMLButtonElement | null>>([])
   const barRef = useRef<HTMLSpanElement | null>(null)
   const activeRef = useRef(0)
@@ -42,6 +44,21 @@ export default function ProjectsBento() {
   useEffect(() => {
     activeRef.current = active
   }, [active])
+
+  // Stop the rotation (and its per-frame progress writes) while the card is
+  // outside the viewport; it resumes on the current project when it returns.
+  useEffect(() => {
+    const element = cardRef.current
+    if (!element || !('IntersectionObserver' in window)) return
+
+    const observer = new IntersectionObserver(
+      (entries) => setInView(entries.some((entry) => entry.isIntersecting)),
+      { rootMargin: '80px' },
+    )
+
+    observer.observe(element)
+    return () => observer.disconnect()
+  }, [])
 
   // Warm the next slide once the page is idle, using the same responsive
   // WebP source the picture will render so nothing is fetched twice.
@@ -140,6 +157,7 @@ export default function ProjectsBento() {
       className="project-card flex scroll-mt-[92px] flex-col"
     >
       <div
+        ref={cardRef}
         className="flex h-full flex-col"
         onMouseEnter={() => setHovered(true)}
         onMouseLeave={() => setHovered(false)}
