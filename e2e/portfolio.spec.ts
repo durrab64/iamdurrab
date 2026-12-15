@@ -17,9 +17,9 @@ test.describe('portfolio', () => {
 
     await expect(page.getByRole('heading', { level: 1 })).toContainText('Notes on craft')
 
-    const entries = page.locator('a.journal-entry')
+    const entries = page.getByRole('link').filter({ has: page.getByRole('heading', { level: 2 }) })
     await expect(entries.first()).toBeVisible()
-    const entryTitle = (await entries.first().getByRole('heading').innerText()).trim()
+    const entryTitle = (await entries.first().getByRole('heading', { level: 2 }).innerText()).trim()
     await entries.first().click()
 
     await expect(page).toHaveURL(/\/blog\/[a-z0-9-]+$/)
