@@ -27,14 +27,24 @@ function renderMarkdown(md: string, skipHeading?: string) {
     }
   }
   const inline = (s: string) => {
-    const parts = s.split(/(\*\*[^*]+\*\*)/g)
-    return parts.map((p, i) =>
-      p.startsWith('**') && p.endsWith('**') ? (
-        <strong key={i} className="text-[var(--text)] font-semibold">{p.slice(2, -2)}</strong>
-      ) : (
-        p
-      )
-    )
+    const parts = s.split(/(\*\*[^*]+\*\*|\[[^\]]+\]\([^)]+\))/g)
+    return parts.map((part, i) => {
+      if (part.startsWith('**') && part.endsWith('**')) {
+        return (
+          <strong key={i} className="text-[var(--text)] font-semibold">{part.slice(2, -2)}</strong>
+        )
+      }
+      const link = part.match(/^\[([^\]]+)\]\(([^)]+)\)$/)
+      if (link) {
+        const [, label, href] = link
+        return href.startsWith('/') ? (
+          <Link key={i} to={href}>{label}</Link>
+        ) : (
+          <a key={i} href={href} target="_blank" rel="noreferrer">{label}</a>
+        )
+      }
+      return part
+    })
   }
   for (const line of lines) {
     if (line.startsWith('# ')) {

@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @source not "../.github";
+@source not "./content";
 
 /* Self-hosted latin subsets keep the display type stable on first paint. */
 @font-face {
